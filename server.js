@@ -10,8 +10,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname));
 
+const SUPABASE_CONNECTION_STRING =
+    process.env.DATABASE_URL ||
+    "postgresql://postgres.arzeuhkhqmuruozgpzjp:Abde08092016%25%23@aws-2-us-east-1.pooler.supabase.com:5432/postgres";
+
 const pool = new Pool({
-    connectionString: "postgresql://db_3d_primus_db_user:95zbjxWGXPv9xoZML2Sd2KchsNxKEcVJ@dpg-dbah27ijnfac73fmgg20-a/db_3d_primus_db",
+    connectionString: SUPABASE_CONNECTION_STRING,
     ssl: { rejectUnauthorized: false }
 });
 
@@ -56,19 +60,25 @@ async function initDB() {
                 notes TEXT,
                 history_json TEXT
             );
+
+            CREATE TABLE IF NOT EXISTS primus_data (
+                id SMALLINT PRIMARY KEY CHECK (id = 1),
+                dados JSONB NOT NULL,
+                atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
         `);
 
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS contact TEXT;`);
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS valor NUMERIC;`);
 
-        console.log("Banco PostgreSQL conectado e tabelas prontas!");
+        console.log("Banco PostgreSQL (Supabase) conectado e tabelas prontas!");
     } catch (err) {
         console.error("Erro ao inicializar o banco:", err);
     }
 }
 initDB();
 
-// --- ROTA DE IMPORTAÇÃO AUTOMÁTICA DAS 78 IMPRESSORAS ---
+// --- ROTA DE IMPORTAÇÃO AUTOMÁTICA DAS IMPRESSORAS ---
 app.get('/api/import-printers-now', async (req, res) => {
     try {
         if (!fs.existsSync('printers_import.json')) {
