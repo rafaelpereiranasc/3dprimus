@@ -196,7 +196,6 @@ td small { color: var(--muted); }
   <div class="sub">Acompanhe produções, prazos e andamento dos pedidos da loja.</div>
  </div>
  <div class="actions">
-  <button type="button" class="secondary" onclick="renumberAllSequential()" title="Organiza todos os pedidos existentes em 0001, 0002, 0003..."><i class="fa-solid fa-arrow-down-1-9"></i> Reordenar Sequência</button>
   <button type="button" class="secondary" onclick="printCleanReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Relatório</button>
   <button type="button" class="primary" onclick="openOrderModal()">＋ Novo Pedido</button>
  </div>
@@ -352,6 +351,7 @@ td small { color: var(--muted); }
 
 <script>
 let orders = [];
+let seqCache = JSON.parse(localStorage.getItem('3dprimus_seq_map') || '{}');
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
@@ -368,15 +368,62 @@ function formatSeqNumber(num) {
     return String(parsed).padStart(4, '0');
 }
 
+// Atribui numeração sequencial única (0001, 0002, 0003...) do mais antigo para o mais recente
+function assignSequentialNumbers(rawList) {
+    if (!Array.isArray(rawList)) return [];
+
+    // Ordena cronologicamente do mais antigo para o mais novo para calcular a sequência real
+    const oldestFirst = [...rawList].sort((a, b) => {
+        const da = a.startDate || '';
+        const db = b.startDate || '';
+        if (da !== db) return da.localeCompare(db);
+        return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+
+    const assignedMap = {};
+    let counter = 1;
+
+    oldestFirst.forEach(item => {
+        // Verifica se já existe número sequencial válido vindo da API ou salvo no cache local
+        const apiNum = parseOrderSeq(item.osNumber || item.os_number || item.orderNumber);
+        const cachedNum = parseOrderSeq(seqCache[item.id]);
+
+        let finalNum = 0;
+        if (apiNum > 0 && apiNum < 1000) {
+            finalNum = apiNum;
+        } else if (cachedNum > 0) {
+            finalNum = cachedNum;
+        } else {
+            finalNum = counter;
+        }
+
+        // Garante que nunca haja número repetido
+        while (Object.values(assignedMap).includes(finalNum)) {
+            finalNum++;
+        }
+
+        assignedMap[item.id] = finalNum;
+        seqCache[item.id] = finalNum;
+        if (finalNum >= counter) {
+            counter = finalNum + 1;
+        }
+    });
+
+    localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
+
+    // Mantém a ordem original de exibição na tela, injetando o computedSeq único em cada pedido
+    return rawList.map(item => ({
+        ...item,
+        computedSeq: assignedMap[item.id]
+    }));
+}
+
 function getNextSequentialNumber() {
     if (!Array.isArray(orders) || orders.length === 0) return 1;
     let maxNum = 0;
     orders.forEach(o => {
-        const n = parseOrderSeq(o.osNumber);
-        // Considera números sequenciais válidos (ignora códigos aleatórios antigos >= 1000)
-        if (n > maxNum && n < 1000) {
-            maxNum = n;
-        }
+        const n = o.computedSeq || parseOrderSeq(o.osNumber);
+        if (n > maxNum) maxNum = n;
     });
     return maxNum + 1;
 }
@@ -437,7 +484,7 @@ async function loadOrders() {
     try {
         let res = await fetch('/api/orders');
         let data = await res.json();
-        orders = Array.isArray(data) ? data : [];
+        orders = assignSequentialNumbers(Array.isArray(data) ? data : []);
     } catch(e) {
         orders = [];
     }
@@ -464,8 +511,8 @@ function getFilteredList() {
         if (dStart && o.startDate && o.startDate < dStart) return false;
         if (dEnd && o.startDate && o.startDate > dEnd) return false;
 
-        let seqFormatted = formatSeqNumber(o.osNumber);
-        let queryStr = [o.client, o.phone, o.product, o.osNumber, seqFormatted, '#' + seqFormatted].join(' ').toLowerCase();
+        let seqFormatted = formatSeqNumber(o.computedSeq);
+        let queryStr = [o.client, o.phone, o.product, o.computedSeq, seqFormatted, '#' + seqFormatted].join(' ').toLowerCase();
         return queryStr.includes(q);
     });
 }
@@ -477,7 +524,7 @@ function renderOrders(){
 
     tbody.innerHTML = list.length ? list.map(o => `
         <tr>
-            <td><span class="order-num">#${formatSeqNumber(o.osNumber)}</span></td>
+            <td><span class="order-num">#${formatSeqNumber(o.computedSeq)}</span></td>
             <td><strong>${escapeHtml(o.product)}</strong><small>${escapeHtml(o.client)} ${o.phone ? '• ' + escapeHtml(o.phone) : ''}</small></td>
             <td>${o.startDate?new Date(o.startDate+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</td>
             <td>${formatDeadline(o.deadline, o.status)}</td>
@@ -518,10 +565,10 @@ function editOrder(id){
     let o = orders.find(x => x.id === id);
     if(!o) return;
     openOrderModal();
-    if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.osNumber)}`;
+    if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.computedSeq)}`;
     if($('orderId'))$('orderId').value = o.id;
     ['osNumber','client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
-        if($(k)) $(k).value = k === 'osNumber' ? (parseOrderSeq(o.osNumber) || getNextSequentialNumber()) : (o[k] ?? '');
+        if($(k)) $(k).value = k === 'osNumber' ? o.computedSeq : (o[k] ?? '');
     });
 }
 
@@ -530,6 +577,10 @@ async function saveOrder(e){
     let id = $('orderId')?.value || ('p' + Date.now());
     let rawSeq = parseInt($('osNumber')?.value, 10) || getNextSequentialNumber();
     let formattedSeq = formatSeqNumber(rawSeq);
+
+    // Salva também no mapa local garantindo persistência mesmo se o backend ignorar o campo osNumber
+    seqCache[id] = rawSeq;
+    localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
 
     let o = {
         id,
@@ -567,50 +618,13 @@ async function saveOrder(e){
     }
 }
 
-// Reordena todos os pedidos existentes em sequência (0001, 0002, 0003...) pela data de início
-async function renumberAllSequential() {
-    if (!orders.length) {
-        alert('Nenhum pedido cadastrado para reordenar.');
-        return;
-    }
-    if (!confirm(`Deseja renumerar todos os ${orders.length} pedidos em sequência (#0001 até #${formatSeqNumber(orders.length)}) do mais antigo para o mais recente?`)) {
-        return;
-    }
-
-    toast('Reordenando pedidos na nuvem...');
-
-    // Ordena do mais antigo para o mais recente
-    const sortedOldestFirst = [...orders].sort((a, b) => {
-        const da = a.startDate || '';
-        const db = b.startDate || '';
-        if (da !== db) return da.localeCompare(db);
-        return String(a.id).localeCompare(String(b.id));
-    });
-
-    try {
-        for (let i = 0; i < sortedOldestFirst.length; i++) {
-            const updatedOrder = {
-                ...sortedOldestFirst[i],
-                osNumber: formatSeqNumber(i + 1)
-            };
-            await fetch('/api/orders', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(updatedOrder)
-            });
-        }
-        await loadOrders();
-        toast('Todos os pedidos foram renumerados em sequência!');
-    } catch (err) {
-        alert('Erro ao atualizar numeração no servidor.');
-    }
-}
-
 async function deleteOrder(id){
     if(confirm('Excluir este pedido do servidor?')){
         try {
             let res = await fetch(`/api/orders/${id}`, { method: 'DELETE' });
             if(res.ok) {
+                delete seqCache[id];
+                localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
                 loadOrders();
                 toast('Pedido excluído.');
             } else {
@@ -629,7 +643,7 @@ function printCleanReport() {
         return;
     }
 
-    const sorted = [...list].sort((a, b) => parseOrderSeq(a.osNumber) - parseOrderSeq(b.osNumber));
+    const sorted = [...list].sort((a, b) => (a.computedSeq || 0) - (b.computedSeq || 0));
 
     const filters = [];
     const st = $('filterStatus')?.value;
@@ -666,7 +680,7 @@ function printCleanReport() {
 
         return `
             <tr>
-                <td style="text-align:center; font-weight:800; font-family:monospace;">#${formatSeqNumber(o.osNumber)}</td>
+                <td style="text-align:center; font-weight:800; font-family:monospace;">#${formatSeqNumber(o.computedSeq)}</td>
                 <td><strong>${escapeHtml(o.product)}</strong>${notesHtml}</td>
                 <td>${escapeHtml(o.client)}${o.phone ? `<div style="font-size:10px; color:#64748b;">${escapeHtml(o.phone)}</div>` : ''}</td>
                 <td style="text-align:center;">${dtStart}</td>
