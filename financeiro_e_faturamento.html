@@ -410,7 +410,11 @@ function sendChargeWhatsApp(phone, clientName, product, pendingVal) {
     const msg = `Olá *${clientName}*! Tudo bem?\n\nAqui é da *3D PRIMUS*.\nPassando para lembrar do saldo pendente referente ao pedido *${product}*:\n\n` +
                 `💰 *Valor restante:* ${money(pendingVal)}\n\n` +
                 `Caso precise da nossa chave Pix ou comprovante, estou à disposição!`;
-    window.open(`https://api.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+
+    // Reutiliza sempre a mesma aba nomeada 'whatsapp_primus_tab' no WhatsApp Web
+    const urlWeb = `https://web.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(msg)}`;
+    const waWin = window.open(urlWeb, 'whatsapp_primus_tab');
+    if (waWin) waWin.focus();
 }
 
 async function loadFinanceData() {
