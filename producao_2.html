@@ -50,7 +50,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #b8d9f4; border-c
 .date-group { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .date-group input { width: 135px; }
 .table-wrap { overflow: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 960px; }
+table { width: 100%; border-collapse: collapse; min-width: 980px; }
 th { text-align: left; background: #f8fafc; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; padding: 13px 14px; }
 td { padding: 14px; border-top: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
 td strong { display: block; font-size: 13px; }
@@ -66,8 +66,10 @@ td small { color: var(--muted); }
 .deadline-alert { font-weight: 700; padding: 4px 8px; border-radius: 6px; display: inline-block; font-size: 12px; }
 .deadline-orange { background: #fff4d9; color: #b77908; border: 1px solid #feebc8; }
 .deadline-red { background: #fff0f1; color: var(--red); border: 1px solid #fed7d7; }
-.row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-.mini { padding: 6px 8px; font-size: 12px; background: #edf2f7; color: var(--navy); }
+.row-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+.mini { padding: 6px 8px; font-size: 12px; background: #edf2f7; color: var(--navy); border-radius: 7px; }
+.mini.receipt { background: #e0f2fe; color: #0369a1; }
+.mini.receipt:hover { background: #0284c7; color: #fff; }
 .empty { padding: 35px; text-align: center; color: var(--muted); }
 .hidden { display: none !important; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px; }
@@ -82,7 +84,7 @@ td small { color: var(--muted); }
 .close { background: #edf2f7; }
 .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 
-/* FOLHA DE RELATÓRIO ORGANIZADO (EXCLUSIVA PARA IMPRESSÃO / PDF) */
+/* 1. FOLHA DE RELATÓRIO GERAL (PAISAGEM) */
 #reportPrintSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; }
 .rep-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 12px; margin-bottom: 14px; }
 .rep-brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #10243a; letter-spacing: .5px; }
@@ -101,11 +103,43 @@ td small { color: var(--muted); }
 .rep-table tfoot td { background: #f1f5f9; border: 1px solid #94a3b8; font-weight: 800; font-size: 11.5px; color: #0f172a; }
 .rep-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
 
+/* 2. COMPROVANTE INDIVIDUAL DO CLIENTE */
+#clientReceiptSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; border: 1.5px solid #10243a; border-radius: 10px; padding: 22px 26px; max-width: 780px; margin: 0 auto; }
+.rc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 12px; margin-bottom: 16px; }
+.rc-head h1 { margin: 0; font-size: 22px; font-weight: 900; color: #10243a; }
+.rc-head .slogan { font-size: 10px; font-weight: 700; color: #f28b27; letter-spacing: 1.3px; text-transform: uppercase; margin: 2px 0 4px; }
+.rc-head p { margin: 0; font-size: 11px; color: #475569; line-height: 1.4; }
+.rc-num-box { text-align: right; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; }
+.rc-num-box span { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+.rc-num-box strong { display: block; font-size: 18px; font-family: monospace; color: #10243a; margin-top: 2px; }
+.rc-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.rc-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; background: #fff; }
+.rc-card h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #10243a; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+.rc-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; gap: 10px; }
+.rc-row span { color: #64748b; }
+.rc-row strong { color: #0f172a; text-align: right; }
+.rc-item-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; background: #f8fafc; }
+.rc-item-box h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; color: #10243a; }
+.rc-item-box .prod-name { font-size: 14px; font-weight: 800; color: #0f172a; }
+.rc-item-box .prod-notes { font-size: 11.5px; color: #475569; margin-top: 5px; white-space: pre-line; }
+.rc-fin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.rc-fin-cell { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; }
+.rc-fin-cell span { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+.rc-fin-cell strong { display: block; font-size: 15px; margin-top: 4px; color: #0f172a; }
+.rc-fin-cell.highlight { background: #fff7ed; border-color: #fdba74; }
+.rc-fin-cell.highlight strong { color: #c2410c; }
+.rc-fin-cell.paid-ok { background: #ecfdf5; border-color: #6ee7b7; }
+.rc-fin-cell.paid-ok strong { color: #047857; }
+.rc-terms { font-size: 10.5px; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 24px; line-height: 1.45; }
+.rc-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 28px; padding: 0 16px; }
+.rc-sign-line { border-top: 1px solid #334155; text-align: center; padding-top: 6px; font-size: 11px; color: #334155; }
+.rc-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
   body { background: #fff !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .app, .modal, .toast, .no-print { display: none !important; }
-  #reportPrintSheet { display: block !important; width: 100% !important; }
+  body.printing-report #reportPrintSheet { display: block !important; width: 100% !important; }
+  body.printing-receipt #clientReceiptSheet { display: block !important; width: 100% !important; }
   .rep-table { page-break-inside: auto; }
   .rep-table tr { page-break-inside: avoid; page-break-after: auto; }
   .rep-table thead { display: table-header-group; }
@@ -186,7 +220,7 @@ td small { color: var(--muted); }
 </main>
 </div>
 
-<!-- FOLHA DE RELATÓRIO ORGANIZADO (EXCLUSIVA PARA IMPRESSÃO / PDF) -->
+<!-- 1. FOLHA DE RELATÓRIO GERAL (PAISAGEM) -->
 <section id="reportPrintSheet">
   <div class="rep-header">
     <div class="rep-brand">
@@ -250,6 +284,79 @@ td small { color: var(--muted); }
   <div class="rep-footer">
     <span>3D Primus • Sistema de Gestão de Produção</span>
     <span>Documento administrativo para acompanhamento interno</span>
+  </div>
+</section>
+
+<!-- 2. COMPROVANTE INDIVIDUAL DO CLIENTE (RETRATO) -->
+<section id="clientReceiptSheet">
+  <div class="rc-head">
+    <div>
+      <h1>3D PRIMUS</h1>
+      <div class="slogan">DO CONCEITO À CRIAÇÃO</div>
+      <p>Rua Luís Domingues, nº 1158 - Centro • Imperatriz - MA<br>WhatsApp / Tel: (99) 98178-0355</p>
+    </div>
+    <div class="rc-num-box">
+      <span>Comprovante de Pedido</span>
+      <strong id="rcOrderNum">#0001</strong>
+      <div style="font-size:10px; color:#64748b; margin-top:2px;">Emissão: <span id="rcPrintDate">--/--/----</span></div>
+    </div>
+  </div>
+
+  <div class="rc-grid2">
+    <div class="rc-card">
+      <h3>Dados do Cliente</h3>
+      <div class="rc-row"><span>Cliente:</span><strong id="rcClientName">—</strong></div>
+      <div class="rc-row"><span>Telefone:</span><strong id="rcClientPhone">—</strong></div>
+    </div>
+    <div class="rc-card">
+      <h3>Prazos & Andamento</h3>
+      <div class="rc-row"><span>Data do Pedido:</span><strong id="rcStartDate">—</strong></div>
+      <div class="rc-row"><span>Previsão / Entrega:</span><strong id="rcDeadline">—</strong></div>
+      <div class="rc-row"><span>Situação Atual:</span><strong id="rcStatus">—</strong></div>
+    </div>
+  </div>
+
+  <div class="rc-item-box">
+    <h3>Descrição do Item / Serviço</h3>
+    <div class="prod-name" id="rcProduct">—</div>
+    <div class="prod-notes" id="rcNotes"></div>
+  </div>
+
+  <div class="rc-fin-grid">
+    <div class="rc-fin-cell">
+      <span>Valor Total</span>
+      <strong id="rcTotal">R$ 0,00</strong>
+    </div>
+    <div class="rc-fin-cell">
+      <span>Valor Pago</span>
+      <strong id="rcPaid" style="color:#16845b;">R$ 0,00</strong>
+    </div>
+    <div class="rc-fin-cell" id="rcRestCell">
+      <span>Saldo a Pagar</span>
+      <strong id="rcRest">R$ 0,00</strong>
+    </div>
+    <div class="rc-fin-cell">
+      <span>Forma de Pagamento</span>
+      <strong id="rcPayMethod" style="font-size:13px;">Pix</strong>
+    </div>
+  </div>
+
+  <div class="rc-terms">
+    <strong>Observações Gerais:</strong> Este comprovante registra a contratação/entrega do serviço de impressão 3D personalizado descrito acima. A retirada ou envio final fica condicionado à quitação integral do saldo restante.
+  </div>
+
+  <div class="rc-signs">
+    <div class="rc-sign-line">
+      <strong>3D PRIMUS</strong><br>Responsável Técnico / Atendimento
+    </div>
+    <div class="rc-sign-line">
+      <strong id="rcSignClient">Cliente</strong><br>Assinatura / Recebimento
+    </div>
+  </div>
+
+  <div class="rc-foot">
+    <span>3D Primus • Impressão 3D, Manutenção & Projetos</span>
+    <span>Via do Cliente</span>
   </div>
 </section>
 
@@ -421,8 +528,9 @@ function renderOrders(){
             <td>${escapeHtml(o.responsible)}</td>
             <td>
                 <div class="row-actions">
+                    <button type="button" class="mini receipt" onclick="printClientReceipt('${o.id}')" title="Imprimir Comprovante do Cliente"><i class="fa-solid fa-receipt"></i></button>
                     <button type="button" class="mini" onclick="editOrder('${o.id}')">Editar</button>
-                    <button type="button" class="mini danger" onclick="deleteOrder('${o.id}')">×</button>
+                    <button type="button" class="mini danger" onclick="deleteOrder('${o.id}')" title="Excluir">×</button>
                 </div>
             </td>
         </tr>
@@ -515,6 +623,54 @@ async function deleteOrder(id){
     }
 }
 
+/* IMPRESSÃO 1: COMPROVANTE INDIVIDUAL DO CLIENTE */
+function printClientReceipt(id) {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+
+    const seq = '#' + formatSeqNumber(o.osNumber);
+    const total = Number(o.total) || 0;
+    const paid = Number(o.paid) || 0;
+    const rest = Math.max(0, total - paid);
+
+    $('rcOrderNum').textContent = seq;
+    $('rcPrintDate').textContent = new Date().toLocaleDateString('pt-BR');
+    $('rcClientName').textContent = o.client || 'Cliente';
+    $('rcClientPhone').textContent = o.phone || 'Não informado';
+    $('rcSignClient').textContent = o.client || 'Cliente';
+
+    $('rcStartDate').textContent = o.startDate ? new Date(o.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+    $('rcDeadline').textContent = o.deadline ? new Date(o.deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+    $('rcStatus').textContent = o.status || 'Em produção';
+
+    $('rcProduct').textContent = o.product || 'Produto 3D Personalizado';
+    $('rcNotes').textContent = o.notes ? `Detalhes / Observações: ${o.notes}` : '';
+
+    $('rcTotal').textContent = money(total);
+    $('rcPaid').textContent = money(paid);
+    $('rcRest').textContent = rest > 0.01 ? money(rest) : 'QUITADO (R$ 0,00)';
+    $('rcPayMethod').textContent = o.paymentMethod || 'Pix';
+
+    const restCell = $('rcRestCell');
+    restCell.classList.remove('highlight', 'paid-ok');
+    restCell.classList.add(rest > 0.01 ? 'highlight' : 'paid-ok');
+
+    // Ajusta orientação da página para retrato no comprovante
+    let dynStyle = document.getElementById('dynamicPrintPageStyle');
+    if (!dynStyle) {
+        dynStyle = document.createElement('style');
+        dynStyle.id = 'dynamicPrintPageStyle';
+        document.head.appendChild(dynStyle);
+    }
+    dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 14mm; } }';
+
+    document.body.classList.remove('printing-report');
+    document.body.classList.add('printing-receipt');
+
+    window.print();
+}
+
+/* IMPRESSÃO 2: RELATÓRIO GERAL DE PRODUÇÃO */
 function printCleanReport() {
     const list = getFilteredList();
     if (!list.length) {
@@ -582,6 +738,18 @@ function printCleanReport() {
     $('repFootTotal').textContent = money(sumTotal);
     $('repFootCost').textContent = money(sumCost);
     $('repFootComm').textContent = money(sumComm);
+
+    // Ajusta orientação da página para paisagem no relatório geral
+    let dynStyle = document.getElementById('dynamicPrintPageStyle');
+    if (!dynStyle) {
+        dynStyle = document.createElement('style');
+        dynStyle.id = 'dynamicPrintPageStyle';
+        document.head.appendChild(dynStyle);
+    }
+    dynStyle.textContent = '@media print { @page { size: A4 landscape; margin: 10mm; } }';
+
+    document.body.classList.remove('printing-receipt');
+    document.body.classList.add('printing-report');
 
     window.print();
 }
