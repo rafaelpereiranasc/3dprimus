@@ -34,28 +34,81 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 .nav span { display: inline-block; width: 20px; text-align: center; }
 .sidebar .foot { margin-top: auto; color: #a8bdcf; font-size: 12px; line-height: 1.5; padding: 12px; }
 .main { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 36px); }
-.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
 .eyebrow { color: var(--green); font-weight: 750; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
 .top h1 { margin: 5px 0; font-size: clamp(23px, 3vw, 30px); }
 .sub { color: var(--muted); font-size: 14px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.primary { background: var(--blue); color: #fff; }
+.secondary { background: #e7eff7; color: var(--navy); }
+.orange-btn { background: var(--orange); color: #fff; }
+.filter-bar { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 4px 16px rgba(24,52,76,0.03); }
+.filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--muted); }
+input, select { border: 1px solid #d8e1e9; border-radius: 9px; padding: 8px 10px; background: white; color: var(--ink); font-size: 13px; }
+input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue); }
+.chip-btn { padding: 7px 11px; font-size: 12px; background: #edf2f7; color: var(--navy); border-radius: 8px; }
+.chip-btn.active, .chip-btn:hover { background: var(--navy); color: #fff; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
 .metric, .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 18px; box-shadow: 0 4px 16px rgba(24,52,76,0.04); }
 .metric .label { font-size: 13px; color: var(--muted); }
-.metric .value { font-size: 24px; font-weight: 800; margin: 9px 0 4px; }
+.metric .value { font-size: 23px; font-weight: 800; margin: 8px 0 4px; }
 .metric .hint { font-size: 12px; color: var(--muted); }
 .metric .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); margin-right: 6px; }
 .panel { padding: 20px; margin-bottom: 20px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { font-size: 16.5px; margin: 0; color: var(--navy); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.moneyline { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.moneyline { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; gap: 10px; }
 .moneyline:last-child { border: 0; }
-.mini { padding: 6px 8px; font-size: 12px; background: #edf2f7; color: var(--navy); border-radius: 6px; text-decoration: none; display: inline-block; }
+.mini { padding: 6px 9px; font-size: 12px; background: #edf2f7; color: var(--navy); border-radius: 7px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
 .mini.danger { background: #fff0f1; color: var(--red); }
-.empty { padding: 25px; text-align: center; color: var(--muted); font-size: 13px; }
+.mini.whats { background: #dcfce7; color: #15803d; }
+.mini.whats:hover { background: #16a34a; color: #fff; }
+.badge-cat { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #f1f5f9; color: #475569; font-weight: 700; margin-right: 6px; }
+.empty { padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data-table th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line); }
+table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.modal { position: fixed; inset: 0; background: rgba(16,36,58,0.6); display: grid; place-items: center; padding: 16px; z-index: 1000; }
+.modal-card { background: white; border-radius: 17px; width: min(520px, 100%); padding: 22px; box-shadow: 0 20px 70px rgba(0,0,0,0.18); }
+.modal-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-title h2 { margin: 0; font-size: 19px; color: var(--navy); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #526373; }
+.field.full { grid-column: 1 / -1; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.hidden { display: none !important; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+/* FOLHA DE IMPRESSÃO A4 (FECHAMENTO FINANCEIRO) */
+#financePrintSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; }
+.fp-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 10px; margin-bottom: 14px; }
+.fp-header h1 { margin: 0; font-size: 20px; font-weight: 900; color: #10243a; }
+.fp-header .slogan { font-size: 10px; font-weight: 700; color: #f28b27; letter-spacing: 1.2px; text-transform: uppercase; }
+.fp-header p { margin: 2px 0 0; font-size: 11px; color: #475569; }
+.fp-badge { background: #10243a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; display: inline-block; }
+.fp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.fp-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; }
+.fp-box h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: #10243a; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+.fp-line { display: flex; justify-content: space-between; font-size: 11.5px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+.fp-line:last-child { border: 0; }
+.fp-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+.fp-table th { background: #e2e8f0; border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; }
+.fp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+.fp-footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+
 @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2 { grid-template-columns: 1fr; } }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app, .modal, .toast, .no-print { display: none !important; }
+  #financePrintSheet { display: block !important; width: 100% !important; }
+}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app no-print">
 <aside class="sidebar">
  <div class="brand"><div class="logo">3D</div><div><strong>3D PRIMUS</strong><small>Produção & Custos</small></div></div>
  <a href="index.html" class="nav"><span>⌂</span><b>Menu Principal</b></a>
@@ -69,88 +122,556 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 <main class="main">
 <header class="top">
  <div>
-  <div class="eyebrow">Controle Financeiro</div>
+  <div class="eyebrow">Controle Financeiro & Fluxo de Caixa</div>
   <h1>Financeiro da Produção</h1>
-  <div class="sub">Acompanhe faturamento, custos operacionais e detecção de inconsistências dos pedidos salvos na nuvem.</div>
+  <div class="sub">Faturamento, contas a receber, formas de pagamento, despesas extras e fechamento mensal.</div>
+ </div>
+ <div class="actions">
+  <button type="button" class="secondary" onclick="exportExpensesBackup()" title="Salvar backup das despesas extras"><i class="fa-solid fa-download"></i> Backup Despesas</button>
+  <button type="button" class="secondary" onclick="printFinanceReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Fechamento</button>
+  <button type="button" class="orange-btn" onclick="openExpenseModal()">＋ Lançar Despesa</button>
  </div>
 </header>
 
+<!-- BARRA DE FILTRO POR PERÍODO -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <span>Período:</span>
+    <button type="button" class="chip-btn active" id="btnAllPeriod" onclick="setPeriodPreset('all')">Todo Histórico</button>
+    <button type="button" class="chip-btn" id="btnThisMonth" onclick="setPeriodPreset('thisMonth')">Este Mês</button>
+    <button type="button" class="chip-btn" id="btnLastMonth" onclick="setPeriodPreset('lastMonth')">Mês Passado</button>
+  </div>
+  <div class="filter-group">
+    <span>De:</span>
+    <input type="date" id="finStart" onchange="onCustomDateChange()">
+    <span>Até:</span>
+    <input type="date" id="finEnd" onchange="onCustomDateChange()">
+  </div>
+</div>
+
+<!-- 4 CARDS PRINCIPAIS -->
 <div class="cards" id="financeMetrics"></div>
 
+<!-- BLOCO 1: RESUMO DRE + FORMAS DE PAGAMENTO -->
 <div class="grid2">
   <div class="panel">
-    <h2 style="font-size:17px; margin:0 0 16px; color:var(--navy);">Resumo Financeiro da Produção</h2>
+    <div class="panel-head">
+      <h2>DRE Simplificado & Lucro Real</h2>
+    </div>
     <div id="financeSummary"><div class="empty">Carregando dados financeiros da nuvem...</div></div>
   </div>
+
   <div class="panel">
-    <h2 style="font-size:17px; margin:0 0 16px; color:var(--red);">Pedidos com Inconsistências</h2>
+    <div class="panel-head">
+      <h2>Entradas por Forma de Pagamento</h2>
+      <span style="font-size:12px; color:var(--muted);">Valores já recebidos</span>
+    </div>
+    <div id="paymentBreakdown"></div>
+  </div>
+</div>
+
+<!-- BLOCO 2: CONTAS A RECEBER + DESPESAS OPERACIONAIS DA LOJA -->
+<div class="grid2">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Contas a Receber (Saldo Pendente)</h2>
+      <span id="receivableCountBadge" class="badge-cat" style="background:#fff7ed; color:#c2410c;">0 pendentes</span>
+    </div>
+    <div id="receivablesList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Despesas Operacionais da Loja</h2>
+      <button type="button" class="mini" onclick="openExpenseModal()">＋ Nova Saída</button>
+    </div>
+    <div id="expensesList"></div>
+  </div>
+</div>
+
+<!-- BLOCO 3: DESEMPENHO POR MAKER + INCONSISTÊNCIAS -->
+<div class="grid2">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Produção & Comissões por Maker</h2>
+    </div>
+    <div id="makerBreakdown"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 style="color:var(--red);">Pedidos com Inconsistências</h2>
+    </div>
     <div id="inconsistentList"></div>
   </div>
 </div>
 </main>
 </div>
 
+<!-- MODAL LANÇAR DESPESA EXTRA -->
+<div class="modal hidden no-print" id="expenseModal">
+  <div class="modal-card">
+    <div class="modal-title">
+      <h2>Lançar Despesa da Loja</h2>
+      <button type="button" class="mini" onclick="closeExpenseModal()">✕</button>
+    </div>
+    <form id="expenseForm" onsubmit="saveExpense(event)">
+      <div class="form-grid">
+        <label class="field full">Descrição da despesa *
+          <input id="expDesc" required placeholder="Ex: 5kg Filamento PLA Preto, Energia, Embalagens...">
+        </label>
+        <label class="field">Categoria
+          <select id="expCat">
+            <option value="Filamento / Estoque">Filamento / Estoque</option>
+            <option value="Peças / Manutenção">Peças / Manutenção</option>
+            <option value="Energia / Internet">Energia / Internet</option>
+            <option value="Embalagens / Envio">Embalagens / Envio</option>
+            <option value="Marketing / Anúncios">Marketing / Anúncios</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </label>
+        <label class="field">Data *
+          <input id="expDate" type="date" required>
+        </label>
+        <label class="field">Valor (R$) *
+          <input id="expAmount" type="number" min="0.01" step="0.01" required placeholder="0,00">
+        </label>
+        <label class="field">Forma de Pagamento
+          <select id="expMethod">
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Boleto">Boleto</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="secondary" onclick="closeExpenseModal()">Cancelar</button>
+        <button type="submit" class="primary">Salvar Despesa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FOLHA DE IMPRESSÃO A4 (FECHAMENTO FINANCEIRO) -->
+<section id="financePrintSheet">
+  <div class="fp-header">
+    <div>
+      <h1>3D PRIMUS</h1>
+      <div class="slogan">DO CONCEITO À CRIAÇÃO</div>
+      <p>Rua Luís Domingues, nº 1158 - Centro • Imperatriz - MA • Tel: (99) 98178-0355</p>
+    </div>
+    <div style="text-align:right;">
+      <div class="fp-badge">Relatório de Fechamento Financeiro</div>
+      <p><strong>Período:</strong> <span id="fpPeriodLabel">Todo o Histórico</span></p>
+      <p><strong>Emitido em:</strong> <span id="fpDateLabel">--/--/----</span></p>
+    </div>
+  </div>
+
+  <div class="fp-grid2">
+    <div class="fp-box">
+      <h3>1. Resumo de Resultados (DRE)</h3>
+      <div id="fpDreLines"></div>
+    </div>
+    <div class="fp-box">
+      <h3>2. Entradas por Forma de Pagamento</h3>
+      <div id="fpPayLines"></div>
+    </div>
+  </div>
+
+  <div class="fp-box" style="margin-bottom:14px;">
+    <h3>3. Despesas Operacionais Registradas no Período</h3>
+    <div id="fpExpenseSection"></div>
+  </div>
+
+  <div class="fp-box">
+    <h3>4. Contas a Receber (Pedidos com Saldo Pendente)</h3>
+    <div id="fpReceivableSection"></div>
+  </div>
+
+  <div class="fp-footer">
+    <span>3D Primus • Controle Financeiro & Fluxo de Caixa</span>
+    <span>Documento administrativo para conferência interna</span>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden no-print"></div>
+
 <script>
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const today = () => new Date().toISOString().slice(0,10);
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-async function renderFinance() {
-    let orders = [];
-    try {
-        // Busca os pedidos direto da API do servidor no Render
-        let res = await fetch('/api/orders'); // Nota: se a rota dos pedidos no seu servidor for outra (ex: /api/producao), ajuste aqui
-        if (res.ok) {
-            orders = await res.json();
-        }
-    } catch (err) {
-        orders = [];
+let allOrders = [];
+let expenses = JSON.parse(localStorage.getItem('3dprimus_expenses') || '[]');
+let currentSummaryData = {};
+
+function toast(msg) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+function setPeriodPreset(preset) {
+    ['btnAllPeriod', 'btnThisMonth', 'btnLastMonth'].forEach(id => $(id)?.classList.remove('active'));
+    const now = new Date();
+
+    if (preset === 'all') {
+        $('btnAllPeriod')?.classList.add('active');
+        $('finStart').value = '';
+        $('finEnd').value = '';
+    } else if (preset === 'thisMonth') {
+        $('btnThisMonth')?.classList.add('active');
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+        $('finStart').value = `${y}-${m}-01`;
+        $('finEnd').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+    } else if (preset === 'lastMonth') {
+        $('btnLastMonth')?.classList.add('active');
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const y = prev.getFullYear();
+        const m = String(prev.getMonth() + 1).padStart(2, '0');
+        const lastDay = new Date(y, prev.getMonth() + 1, 0).getDate();
+        $('finStart').value = `${y}-${m}-01`;
+        $('finEnd').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
     }
-    if (!Array.isArray(orders)) orders = [];
+    calculateAndRender();
+}
 
-    let valid = orders.filter(o => o && o.status !== 'Cancelado');
-    let faturamento = valid.reduce((s, o) => s + (Number(o.total) || 0), 0);
-    let custo = valid.reduce((s, o) => s + (Number(o.cost) || 0), 0);
-    let recebido = valid.reduce((s, o) => s + (Number(o.paid) || 0), 0);
-    let comissao = faturamento * 0.07;
-    let lucroLiquido = faturamento - custo - comissao;
-    let incons = valid.filter(o => o.financialStatus === 'Inconsistente');
+function onCustomDateChange() {
+    ['btnAllPeriod', 'btnThisMonth', 'btnLastMonth'].forEach(id => $(id)?.classList.remove('active'));
+    calculateAndRender();
+}
 
-    if ($('financeMetrics')) {
-        $('financeMetrics').innerHTML = `
-            <div class="metric"><div class="label"><span class="dot" style="background:#1769aa"></span>Faturamento Total</div><div class="value">${money(faturamento)}</div><div class="hint">Vendas ativas</div></div>
-            <div class="metric"><div class="label"><span class="dot" style="background:#16845b"></span>Total Recebido</div><div class="value">${money(recebido)}</div><div class="hint">Entradas registradas</div></div>
-            <div class="metric"><div class="label"><span class="dot" style="background:#c83c48"></span>Custos Totais</div><div class="value">${money(custo)}</div><div class="hint">Soma de insumos</div></div>
-            <div class="metric"><div class="label"><span class="dot" style="background:#f28b27"></span>Lucro Líquido</div><div class="value">${money(lucroLiquido)}</div><div class="hint">Após comissão e custo</div></div>
-        `;
-    }
+function openExpenseModal() {
+    $('expenseForm')?.reset();
+    $('expDate').value = today();
+    $('expenseModal')?.classList.remove('hidden');
+}
 
-    if ($('financeSummary')) {
-        $('financeSummary').innerHTML = `
-            <div class="moneyline"><span>Faturamento Bruto</span><strong>${money(faturamento)}</strong></div>
-            <div class="moneyline"><span>Valor Já Recebido</span><strong style="color:var(--green)">${money(recebido)}</strong></div>
-            <div class="moneyline"><span>Saldo a Receber</span><strong style="color:var(--orange)">${money(faturamento - recebido)}</strong></div>
-            <div class="moneyline"><span>Custos Operacionais</span><strong style="color:var(--red)">${money(custo)}</strong></div>
-            <div class="moneyline"><span>Provisão de Comissão (7%)</span><strong>${money(comissao)}</strong></div>
-            <div class="moneyline" style="border-top:2px solid var(--line); margin-top:8px; padding-top:12px; font-weight:800;">
-                <span>Lucro Líquido Estimado</span>
-                <span style="color:var(--green); font-size:16px;">${money(lucroLiquido)}</span>
-            </div>
-        `;
-    }
+function closeExpenseModal() {
+    $('expenseModal')?.classList.add('hidden');
+}
 
-    if ($('inconsistentList')) {
-        $('inconsistentList').innerHTML = incons.length ? incons.map(o => `
-            <div class="moneyline">
-                <div><strong>${escapeHtml(o.client || 'Cliente')}</strong><small style="color:var(--muted);display:block;">${escapeHtml(o.product || 'Produto')} • Total: ${money(o.total)}</small></div>
-                <a href="producao_2.html" class="mini danger" style="align-self:center;">Ver Pedido</a>
-            </div>
-        `).join('') : '<div class="empty">Nenhum registro inconsistente no momento. Parabéns!</div>';
+function saveExpense(e) {
+    e.preventDefault();
+    const item = {
+        id: 'exp_' + Date.now(),
+        desc: $('expDesc').value.trim(),
+        category: $('expCat').value,
+        date: $('expDate').value || today(),
+        amount: parseFloat($('expAmount').value) || 0,
+        method: $('expMethod').value
+    };
+    expenses.unshift(item);
+    localStorage.setItem('3dprimus_expenses', JSON.stringify(expenses));
+    closeExpenseModal();
+    calculateAndRender();
+    toast('Despesa lançada no caixa!');
+}
+
+function deleteExpense(id) {
+    if (confirm('Excluir esta despesa?')) {
+        expenses = expenses.filter(x => x.id !== id);
+        localStorage.setItem('3dprimus_expenses', JSON.stringify(expenses));
+        calculateAndRender();
+        toast('Despesa removida.');
     }
 }
 
+function exportExpensesBackup() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(expenses, null, 2));
+    const a = document.createElement('a');
+    a.href = dataStr;
+    a.download = `3DPRIMUS_DESPESAS_${today()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function sendChargeWhatsApp(phone, clientName, product, pendingVal) {
+    const cleanPhone = String(phone || '').replace(/\D/g, '');
+    if (!cleanPhone) {
+        alert('Este cliente não possui telefone cadastrado no pedido.');
+        return;
+    }
+    const msg = `Olá *${clientName}*! Tudo bem?\n\nAqui é da *3D PRIMUS*.\nPassando para lembrar do saldo pendente referente ao pedido *${product}*:\n\n` +
+                `💰 *Valor restante:* ${money(pendingVal)}\n\n` +
+                `Caso precise da nossa chave Pix ou comprovante, estou à disposição!`;
+    window.open(`https://api.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+async function loadFinanceData() {
+    try {
+        let res = await fetch('/api/orders');
+        if (res.ok) {
+            const data = await res.json();
+            allOrders = Array.isArray(data) ? data : [];
+        }
+    } catch (err) {
+        allOrders = [];
+    }
+    calculateAndRender();
+}
+
+function calculateAndRender() {
+    const dStart = $('finStart')?.value || '';
+    const dEnd = $('finEnd')?.value || '';
+
+    // Filtra pedidos ativos pelo período (usando startDate)
+    const validOrders = allOrders.filter(o => {
+        if (!o || o.status === 'Cancelado') return false;
+        if (dStart && o.startDate && o.startDate < dStart) return false;
+        if (dEnd && o.startDate && o.startDate > dEnd) return false;
+        return true;
+    });
+
+    // Filtra despesas extras pelo período
+    const filteredExpenses = expenses.filter(e => {
+        if (dStart && e.date && e.date < dStart) return false;
+        if (dEnd && e.date && e.date > dEnd) return false;
+        return true;
+    });
+
+    const faturamento = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const custoProducao = validOrders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+    const recebido = validOrders.reduce((s, o) => s + (Number(o.paid) || 0), 0);
+    const saldoReceber = Math.max(0, faturamento - recebido);
+    const comissao = faturamento * 0.07;
+    const totalDespesasExtras = filteredExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const lucroBrutoPedidos = faturamento - custoProducao - comissao;
+    const lucroRealCaixa = lucroBrutoPedidos - totalDespesasExtras;
+
+    // 1. Cards Principais
+    $('financeMetrics').innerHTML = `
+        <div class="metric">
+            <div class="label"><span class="dot" style="background:#1769aa"></span>Faturamento no Período</div>
+            <div class="value">${money(faturamento)}</div>
+            <div class="hint">${validOrders.length} pedido(s) ativo(s)</div>
+        </div>
+        <div class="metric">
+            <div class="label"><span class="dot" style="background:#16845b"></span>Total Recebido</div>
+            <div class="value" style="color:var(--green)">${money(recebido)}</div>
+            <div class="hint">A receber: ${money(saldoReceber)}</div>
+        </div>
+        <div class="metric">
+            <div class="label"><span class="dot" style="background:#c83c48"></span>Custos + Despesas</div>
+            <div class="value" style="color:var(--red)">${money(custoProducao + totalDespesasExtras)}</div>
+            <div class="hint">Insumos: ${money(custoProducao)} | Loja: ${money(totalDespesasExtras)}</div>
+        </div>
+        <div class="metric">
+            <div class="label"><span class="dot" style="background:#f28b27"></span>Lucro Real Líquido</div>
+            <div class="value" style="color:${lucroRealCaixa >= 0 ? 'var(--green)' : 'var(--red)'}">${money(lucroRealCaixa)}</div>
+            <div class="hint">Após insumos, 7% comissão e despesas</div>
+        </div>
+    `;
+
+    // 2. DRE Simplificado
+    $('financeSummary').innerHTML = `
+        <div class="moneyline"><span>(+) Faturamento Bruto</span><strong>${money(faturamento)}</strong></div>
+        <div class="moneyline"><span>• Valor Já Recebido em Caixa</span><strong style="color:var(--green)">${money(recebido)}</strong></div>
+        <div class="moneyline"><span>• Saldo Pendente a Receber</span><strong style="color:var(--orange)">${money(saldoReceber)}</strong></div>
+        <div class="moneyline"><span>(-) Custo de Insumos dos Pedidos</span><strong style="color:var(--red)">- ${money(custoProducao)}</strong></div>
+        <div class="moneyline"><span>(-) Provisão de Comissão (7%)</span><strong style="color:var(--red)">- ${money(comissao)}</strong></div>
+        <div class="moneyline"><span>(-) Despesas Operacionais da Loja</span><strong style="color:var(--red)">- ${money(totalDespesasExtras)}</strong></div>
+        <div class="moneyline" style="border-top:2px solid var(--line); margin-top:8px; padding-top:12px; font-weight:800;">
+            <span>(=) Lucro Real Líquido</span>
+            <span style="color:${lucroRealCaixa >= 0 ? 'var(--green)' : 'var(--red)'}; font-size:16px;">${money(lucroRealCaixa)}</span>
+        </div>
+    `;
+
+    // 3. Formas de Pagamento (sobre valores já recebidos)
+    const payMap = {};
+    validOrders.forEach(o => {
+        const paidVal = Number(o.paid) || 0;
+        if (paidVal > 0) {
+            const method = o.paymentMethod || 'Não informado';
+            payMap[method] = (payMap[method] || 0) + paidVal;
+        }
+    });
+    const payEntries = Object.entries(payMap).sort((a, b) => b[1] - a[1]);
+
+    $('paymentBreakdown').innerHTML = payEntries.length ? payEntries.map(([method, val]) => {
+        const pct = recebido > 0 ? Math.round((val / recebido) * 100) : 0;
+        return `
+            <div class="moneyline">
+                <div><strong>${escapeHtml(method)}</strong><small style="color:var(--muted); display:block;">${pct}% das entradas</small></div>
+                <strong style="color:var(--navy);">${money(val)}</strong>
+            </div>
+        `;
+    }).join('') : '<div class="empty">Nenhum pagamento recebido registrado neste período.</div>';
+
+    // 4. Contas a Receber (Pedidos onde total > paid)
+    const pendingOrders = validOrders.filter(o => ((Number(o.total) || 0) - (Number(o.paid) || 0)) > 0.01);
+    $('receivableCountBadge').textContent = `${pendingOrders.length} pendente(s)`;
+
+    $('receivablesList').innerHTML = pendingOrders.length ? pendingOrders.map(o => {
+        const rest = (Number(o.total) || 0) - (Number(o.paid) || 0);
+        return `
+            <div class="moneyline">
+                <div>
+                    <strong>${escapeHtml(o.client || 'Cliente')}</strong>
+                    <small style="color:var(--muted); display:block;">${escapeHtml(o.product)} • Total: ${money(o.total)} | Pago: ${money(o.paid)}</small>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <strong style="color:var(--orange);">${money(rest)}</strong>
+                    <button type="button" class="mini whats" onclick="sendChargeWhatsApp('${escapeHtml(o.phone || '')}', '${escapeHtml(o.client || '')}', '${escapeHtml(o.product || '')}', ${rest})" title="Cobrar saldo no WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i> Cobrar
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('') : '<div class="empty">Todos os pedidos do período estão quitados!</div>';
+
+    // 5. Despesas Operacionais da Loja
+    $('expensesList').innerHTML = filteredExpenses.length ? filteredExpenses.map(e => `
+        <div class="moneyline">
+            <div>
+                <div><span class="badge-cat">${escapeHtml(e.category)}</span><strong>${escapeHtml(e.desc)}</strong></div>
+                <small style="color:var(--muted);">${e.date ? new Date(e.date + 'T12:00:00').toLocaleDateString('pt-BR') : ''} • ${escapeHtml(e.method)}</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="color:var(--red);">- ${money(e.amount)}</strong>
+                <button type="button" class="mini danger" onclick="deleteExpense('${e.id}')" title="Excluir">×</button>
+            </div>
+        </div>
+    `).join('') : '<div class="empty">Nenhuma despesa extra lançada neste período.</div>';
+
+    // 6. Resumo por Maker
+    const makerMap = {};
+    validOrders.forEach(o => {
+        const mk = o.responsible || 'Não definido';
+        if (!makerMap[mk]) makerMap[mk] = { count: 0, total: 0, cost: 0, comm: 0 };
+        const t = Number(o.total) || 0;
+        makerMap[mk].count++;
+        makerMap[mk].total += t;
+        makerMap[mk].cost += Number(o.cost) || 0;
+        makerMap[mk].comm += t * 0.07;
+    });
+    const makerEntries = Object.entries(makerMap);
+
+    $('makerBreakdown').innerHTML = makerEntries.length ? `
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Maker</th>
+                        <th>Pedidos</th>
+                        <th>Faturado</th>
+                        <th>Custo</th>
+                        <th>Comissão (7%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${makerEntries.map(([mk, st]) => `
+                        <tr>
+                            <td><strong>${escapeHtml(mk)}</strong></td>
+                            <td>${st.count}</td>
+                            <td>${money(st.total)}</td>
+                            <td>${money(st.cost)}</td>
+                            <td><strong style="color:var(--green);">${money(st.comm)}</strong></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    ` : '<div class="empty">Sem dados de produção no período.</div>';
+
+    // 7. Pedidos com Inconsistências
+    const incons = validOrders.filter(o => o.financialStatus === 'Inconsistente');
+    $('inconsistentList').innerHTML = incons.length ? incons.map(o => `
+        <div class="moneyline">
+            <div><strong>${escapeHtml(o.client || 'Cliente')}</strong><small style="color:var(--muted);display:block;">${escapeHtml(o.product || 'Produto')} • Total: ${money(o.total)}</small></div>
+            <a href="producao_2.html" class="mini danger" style="align-self:center;">Corrigir Pedido</a>
+        </div>
+    `).join('') : '<div class="empty">Nenhum registro inconsistente no período. Parabéns!</div>';
+
+    // Guarda dados consolidados para impressão
+    currentSummaryData = {
+        dStart, dEnd, faturamento, recebido, saldoReceber, custoProducao,
+        comissao, totalDespesasExtras, lucroRealCaixa, payEntries, filteredExpenses, pendingOrders
+    };
+}
+
+function printFinanceReport() {
+    const d = currentSummaryData;
+    if (!d || d.faturamento === undefined) return;
+
+    let periodStr = 'Todo o Histórico';
+    if (d.dStart && d.dEnd) {
+        periodStr = `${new Date(d.dStart + 'T12:00:00').toLocaleDateString('pt-BR')} até ${new Date(d.dEnd + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+    } else if (d.dStart) {
+        periodStr = `A partir de ${new Date(d.dStart + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+    } else if (d.dEnd) {
+        periodStr = `Até ${new Date(d.dEnd + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+    }
+
+    $('fpPeriodLabel').textContent = periodStr;
+    $('fpDateLabel').textContent = new Date().toLocaleString('pt-BR');
+
+    $('fpDreLines').innerHTML = `
+        <div class="fp-line"><span>Faturamento Bruto</span><strong>${money(d.faturamento)}</strong></div>
+        <div class="fp-line"><span>Total Recebido</span><strong>${money(d.recebido)}</strong></div>
+        <div class="fp-line"><span>Saldo a Receber</span><strong>${money(d.saldoReceber)}</strong></div>
+        <div class="fp-line"><span>(-) Custo de Insumos</span><strong>- ${money(d.custoProducao)}</strong></div>
+        <div class="fp-line"><span>(-) Comissões (7%)</span><strong>- ${money(d.comissao)}</strong></div>
+        <div class="fp-line"><span>(-) Despesas da Loja</span><strong>- ${money(d.totalDespesasExtras)}</strong></div>
+        <div class="fp-line" style="font-weight:800; font-size:12.5px; border-top:1px solid #94a3b8; padding-top:6px;">
+            <span>(=) Lucro Real Líquido</span><span>${money(d.lucroRealCaixa)}</span>
+        </div>
+    `;
+
+    $('fpPayLines').innerHTML = d.payEntries.length ? d.payEntries.map(([m, v]) => `
+        <div class="fp-line"><span>${escapeHtml(m)}</span><strong>${money(v)}</strong></div>
+    `).join('') : '<div style="font-size:11px; color:#64748b;">Nenhuma entrada registrada no período.</div>';
+
+    $('fpExpenseSection').innerHTML = d.filteredExpenses.length ? `
+        <table class="fp-table">
+            <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Pagamento</th><th style="text-align:right;">Valor</th></tr></thead>
+            <tbody>
+                ${d.filteredExpenses.map(e => `
+                    <tr>
+                        <td>${e.date ? new Date(e.date + 'T12:00:00').toLocaleDateString('pt-BR') : '—'}</td>
+                        <td>${escapeHtml(e.category)}</td>
+                        <td>${escapeHtml(e.desc)}</td>
+                        <td>${escapeHtml(e.method)}</td>
+                        <td style="text-align:right; font-weight:700;">${money(e.amount)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    ` : '<div style="font-size:11px; color:#64748b;">Nenhuma despesa extra lançada no período.</div>';
+
+    $('fpReceivableSection').innerHTML = d.pendingOrders.length ? `
+        <table class="fp-table">
+            <thead><tr><th>Cliente</th><th>Telefone</th><th>Produto</th><th style="text-align:right;">Total</th><th style="text-align:right;">Pago</th><th style="text-align:right;">Saldo Restante</th></tr></thead>
+            <tbody>
+                ${d.pendingOrders.map(o => {
+                    const rest = (Number(o.total) || 0) - (Number(o.paid) || 0);
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(o.client)}</strong></td>
+                            <td>${escapeHtml(o.phone || '—')}</td>
+                            <td>${escapeHtml(o.product)}</td>
+                            <td style="text-align:right;">${money(o.total)}</td>
+                            <td style="text-align:right;">${money(o.paid)}</td>
+                            <td style="text-align:right; font-weight:700;">${money(rest)}</td>
+                        </tr>
+                    `;
+                }).join('')}
+            </tbody>
+        </table>
+    ` : '<div style="font-size:11px; color:#64748b;">Nenhum saldo pendente neste período.</div>';
+
+    window.print();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    renderFinance();
+    loadFinanceData();
 });
 </script>
 </body>
