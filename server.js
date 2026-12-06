@@ -45,7 +45,9 @@ async function initDB() {
                 os_number TEXT,
                 client TEXT, phone TEXT, product TEXT, start_date TEXT, deadline TEXT,
                 status TEXT, financial_status TEXT, responsible TEXT, total REAL,
-                cost REAL, paid REAL, payment_method TEXT, notes TEXT
+                cost REAL, paid REAL, payment_method TEXT, notes TEXT,
+                commission_paid BOOLEAN DEFAULT FALSE,
+                commission_paid_date TEXT
             );
 
             CREATE TABLE IF NOT EXISTS expenses_v2 (
@@ -86,14 +88,14 @@ async function initDB() {
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS contact TEXT;`);
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS valor NUMERIC;`);
         await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS os_number TEXT;`);
+        await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS commission_paid BOOLEAN DEFAULT FALSE;`);
+        await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS commission_paid_date TEXT;`);
 
-        // Popula makers iniciais caso a tabela esteja vazia
         const makersCount = await pool.query(`SELECT COUNT(*) FROM makers_v2`);
         if (parseInt(makersCount.rows[0].count, 10) === 0) {
             await pool.query(`INSERT INTO makers_v2 (name) VALUES ('Rafael'), ('Daniel') ON CONFLICT DO NOTHING`);
         }
 
-        // Preenche automaticamente os_number sequencial nos pedidos antigos sem número
         const missingSeqRes = await pool.query(`SELECT COUNT(*) FROM pedidos_v2 WHERE os_number IS NULL OR os_number = ''`);
         if (parseInt(missingSeqRes.rows[0].count, 10) > 0) {
             const allOrdersRes = await pool.query(`SELECT id, os_number FROM pedidos_v2 ORDER BY start_date ASC, id ASC`);
@@ -314,7 +316,9 @@ async function handleGetPedidos(req, res) {
             cost: row.cost || 0,
             paid: row.paid || 0,
             paymentMethod: row.payment_method || 'Pix',
-            notes: row.notes || ''
+            notes: row.notes || '',
+            commissionPaid: Boolean(row.commission_paid),
+            commissionPaidDate: row.commission_paid_date || ''
         })));
     } catch (err) {
         console.error(err);
@@ -363,7 +367,7 @@ async function handlePostPedidos(req, res) {
             res.json({ success: true, id: data.id.toString(), osNumber: rawOsNumber });
         } else {
             const result = await pool.query(
-                `INSERT INTO pedidos_v2 (os_number, client, phone, product, start_date, deadline, status, financial_status, responsible, total, cost, paid, payment_method, notes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id;`,
+                `INSERT INTO pedidos_v2 (os_number, client, phone, product, start_date, deadline, status, financial_status, responsible, total, cost, paid, payment_method, notes, commission_paid, commission_paid_date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,FALSE,'') RETURNING id;`,
                 [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes]
             );
             res.json({ success: true, id: result.rows[0].id.toString(), osNumber: rawOsNumber });
@@ -383,6 +387,28 @@ async function handleDeletePedidos(req, res) {
         res.status(500).json({ success: false, error: 'Erro ao excluir pedido' });
     }
 }
+
+// Rota para dar baixa (ou desfazer baixa) de comissão individual ou em lote
+app.post('/api/orders/commission-pay', async (req, res) => {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(x => parseInt(x, 10)).filter(n => !isNaN(n)) : [];
+    const paid = Boolean(req.body?.paid);
+    const paidDate = paid ? (String(req.body?.date || new Date().toISOString().split('T')[0])) : '';
+
+    if (!ids.length) {
+        return res.status(400).json({ success: false, error: 'Nenhum pedido selecionado' });
+    }
+
+    try {
+        await pool.query(
+            `UPDATE pedidos_v2 SET commission_paid = $1, commission_paid_date = $2 WHERE id = ANY($3::int[])`,
+            [paid, paidDate, ids]
+        );
+        res.json({ success: true, updated: ids.length });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao atualizar status de comissão' });
+    }
+});
 
 app.get('/api/pedidos', handleGetPedidos);
 app.post('/api/pedidos', handlePostPedidos);
