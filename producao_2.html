@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D Primus • Pedidos de Produção</title>
+<script>
+if (sessionStorage.getItem('primus_auth') !== 'true') {
+    window.location.replace('index.html');
+}
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
@@ -160,9 +165,9 @@ td small { color: var(--muted); }
  <a href="index.html" class="nav"><span>⌂</span><b>Menu Principal</b></a>
  <a href="producao_2.html" class="nav active"><span>📦</span><b>Pedidos</b></a>
  <a href="calculadora_3d.html" class="nav"><span>🧮</span><b>Calculadora 3D</b></a>
- <a href="financeiro_e_faturamento.html" class="nav"><span>＄</span><b>Financeiro</b></a>
+ <a href="financeiro_e_faturamento.html" id="navFinanceiro" class="nav"><span>＄</span><b>Financeiro</b></a>
  <a href="comissoes.html" class="nav"><span>％</span><b>Comissão (7%)</b></a>
- <div class="foot">Módulo de Produção • Nuvem<br>3D Primus 2026.</div>
+ <div class="foot" id="sidebarFoot">Módulo de Produção • Nuvem<br>3D Primus 2026.</div>
 </aside>
 
 <main class="main">
@@ -423,12 +428,22 @@ td small { color: var(--muted); }
 <div id="toast" class="toast hidden no-print"></div>
 
 <script>
+const isAdmin = sessionStorage.getItem('primus_role') === 'admin';
 let orders = [];
 let makers = [];
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
 const today = () => new Date().toISOString().slice(0,10);
+
+function applyRoleMenu() {
+    if (!isAdmin) {
+        $('navFinanceiro')?.classList.add('hidden');
+        if ($('sidebarFoot')) $('sidebarFoot').innerHTML = 'Perfil: <strong>Maker (Produção)</strong><br>3D Primus 2026.';
+    } else {
+        if ($('sidebarFoot')) $('sidebarFoot').innerHTML = 'Perfil: <strong>Administrador</strong><br>3D Primus 2026.';
+    }
+}
 
 function parseOrderSeq(val) {
     const parsed = parseInt(String(val || '').replace(/\D/g, ''), 10);
@@ -880,6 +895,7 @@ function printCleanReport() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    applyRoleMenu();
     await loadMakers();
     await loadOrders();
 });
