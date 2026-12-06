@@ -82,7 +82,7 @@ td small { color: var(--muted); }
 .close { background: #edf2f7; }
 .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 
-/* ESTILOS EXCLUSIVOS DO RELATÓRIO DE IMPRESSÃO A4 */
+/* FOLHA DE RELATÓRIO ORGANIZADO (EXCLUSIVA PARA IMPRESSÃO / PDF) */
 #reportPrintSheet {
   display: none;
   background: #fff;
@@ -196,6 +196,7 @@ td small { color: var(--muted); }
   <div class="sub">Acompanhe produções, prazos e andamento dos pedidos da loja.</div>
  </div>
  <div class="actions">
+  <button type="button" class="secondary" onclick="renumberAllSequential()" title="Organiza todos os pedidos existentes em 0001, 0002, 0003..."><i class="fa-solid fa-arrow-down-1-9"></i> Reordenar Sequência</button>
   <button type="button" class="secondary" onclick="printCleanReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Relatório</button>
   <button type="button" class="primary" onclick="openOrderModal()">＋ Novo Pedido</button>
  </div>
@@ -356,9 +357,14 @@ const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
 const today = () => new Date().toISOString().slice(0,10);
 
+function parseOrderSeq(val) {
+    const parsed = parseInt(String(val || '').replace(/\D/g, ''), 10);
+    return isNaN(parsed) ? 0 : parsed;
+}
+
 function formatSeqNumber(num) {
-    const parsed = parseInt(String(num || '').replace(/\D/g, ''), 10);
-    if (isNaN(parsed) || parsed <= 0) return '0001';
+    const parsed = parseOrderSeq(num);
+    if (parsed <= 0) return '0001';
     return String(parsed).padStart(4, '0');
 }
 
@@ -366,10 +372,9 @@ function getNextSequentialNumber() {
     if (!Array.isArray(orders) || orders.length === 0) return 1;
     let maxNum = 0;
     orders.forEach(o => {
-        const n = parseInt(String(o.osNumber || '').replace(/\D/g, ''), 10);
-        // Ignora números aleatórios de 4 dígitos antigos (> 5000) se quiser iniciar sequência limpa,
-        // ou considera o maior número válido existente
-        if (!isNaN(n) && n > maxNum && n < 9000) {
+        const n = parseOrderSeq(o.osNumber);
+        // Considera números sequenciais válidos (ignora códigos aleatórios antigos >= 1000)
+        if (n > maxNum && n < 1000) {
             maxNum = n;
         }
     });
@@ -516,7 +521,7 @@ function editOrder(id){
     if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.osNumber)}`;
     if($('orderId'))$('orderId').value = o.id;
     ['osNumber','client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
-        if($(k)) $(k).value = k === 'osNumber' ? (parseInt(String(o.osNumber || '').replace(/\D/g, ''), 10) || getNextSequentialNumber()) : (o[k] ?? '');
+        if($(k)) $(k).value = k === 'osNumber' ? (parseOrderSeq(o.osNumber) || getNextSequentialNumber()) : (o[k] ?? '');
     });
 }
 
@@ -562,6 +567,45 @@ async function saveOrder(e){
     }
 }
 
+// Reordena todos os pedidos existentes em sequência (0001, 0002, 0003...) pela data de início
+async function renumberAllSequential() {
+    if (!orders.length) {
+        alert('Nenhum pedido cadastrado para reordenar.');
+        return;
+    }
+    if (!confirm(`Deseja renumerar todos os ${orders.length} pedidos em sequência (#0001 até #${formatSeqNumber(orders.length)}) do mais antigo para o mais recente?`)) {
+        return;
+    }
+
+    toast('Reordenando pedidos na nuvem...');
+
+    // Ordena do mais antigo para o mais recente
+    const sortedOldestFirst = [...orders].sort((a, b) => {
+        const da = a.startDate || '';
+        const db = b.startDate || '';
+        if (da !== db) return da.localeCompare(db);
+        return String(a.id).localeCompare(String(b.id));
+    });
+
+    try {
+        for (let i = 0; i < sortedOldestFirst.length; i++) {
+            const updatedOrder = {
+                ...sortedOldestFirst[i],
+                osNumber: formatSeqNumber(i + 1)
+            };
+            await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedOrder)
+            });
+        }
+        await loadOrders();
+        toast('Todos os pedidos foram renumerados em sequência!');
+    } catch (err) {
+        alert('Erro ao atualizar numeração no servidor.');
+    }
+}
+
 async function deleteOrder(id){
     if(confirm('Excluir este pedido do servidor?')){
         try {
@@ -585,14 +629,8 @@ function printCleanReport() {
         return;
     }
 
-    // Ordena do menor número sequencial para o maior na fila de impressão
-    const sorted = [...list].sort((a, b) => {
-        const na = parseInt(String(a.osNumber || '0').replace(/\D/g, ''), 10) || 0;
-        const nb = parseInt(String(b.osNumber || '0').replace(/\D/g, ''), 10) || 0;
-        return na - nb;
-    });
+    const sorted = [...list].sort((a, b) => parseOrderSeq(a.osNumber) - parseOrderSeq(b.osNumber));
 
-    // Monta descrição dos filtros ativos
     const filters = [];
     const st = $('filterStatus')?.value;
     const fin = $('filterFinancial')?.value;
