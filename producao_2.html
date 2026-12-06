@@ -50,11 +50,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #b8d9f4; border-c
 .date-group { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .date-group input { width: 135px; }
 .table-wrap { overflow: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+table { width: 100%; border-collapse: collapse; min-width: 960px; }
 th { text-align: left; background: #f8fafc; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; padding: 13px 14px; }
 td { padding: 14px; border-top: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
 td strong { display: block; font-size: 13px; }
 td small { color: var(--muted); }
+.order-num { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; color: var(--orange); font-size: 13.5px; background: #fff7ed; border: 1px solid #ffedd5; padding: 4px 8px; border-radius: 7px; display: inline-block; }
 .pill { display: inline-block; border-radius: 20px; padding: 5px 8px; font-size: 11px; font-weight: 750; background: #edf2f7; color: #516272; }
 .pill.done { background: #e1f5eb; color: var(--green); }
 .pill.progress { background: #e7f2ff; color: var(--blue); }
@@ -80,17 +81,104 @@ td small { color: var(--muted); }
 .modal-title h2 { margin: 0; font-size: 20px; color: var(--navy); }
 .close { background: #edf2f7; }
 .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+/* ESTILOS EXCLUSIVOS DO RELATÓRIO DE IMPRESSÃO A4 */
+#reportPrintSheet {
+  display: none;
+  background: #fff;
+  color: #111;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+.rep-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #10243a;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.rep-brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #10243a; letter-spacing: .5px; }
+.rep-brand .slogan { font-size: 10px; font-weight: 700; color: #f28b27; letter-spacing: 1.2px; text-transform: uppercase; margin: 2px 0 4px; }
+.rep-brand p { margin: 0; font-size: 11px; color: #475569; }
+.rep-meta { text-align: right; }
+.rep-meta .badge-title { display: inline-block; background: #10243a; color: #fff; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 4px; letter-spacing: .6px; text-transform: uppercase; }
+.rep-meta p { margin: 4px 0 0; font-size: 11px; color: #334155; }
+.rep-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rep-box {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.rep-box span { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+.rep-box strong { display: block; font-size: 14px; color: #0f172a; margin-top: 2px; }
+.rep-table { width: 100%; min-width: 100%; border-collapse: collapse; font-size: 11px; }
+.rep-table th {
+  background: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+  padding: 7px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.rep-table td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 8px;
+  font-size: 11px;
+  color: #1e293b;
+  vertical-align: top;
+}
+.rep-table tfoot td {
+  background: #f1f5f9;
+  border: 1px solid #94a3b8;
+  font-weight: 800;
+  font-size: 11.5px;
+  color: #0f172a;
+}
+.rep-footer {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #64748b;
+}
+
 @media print {
-  body * { visibility: hidden; }
-  .print-area, .print-area * { visibility: visible; }
-  .print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; }
-  .no-print { display: none !important; }
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .app, .modal, .toast, .no-print {
+    display: none !important;
+  }
+  #reportPrintSheet {
+    display: block !important;
+    width: 100% !important;
+  }
+  .rep-table { page-break-inside: auto; }
+  .rep-table tr { page-break-inside: avoid; page-break-after: auto; }
+  .rep-table thead { display: table-header-group; }
 }
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar no-print">
+<div class="app no-print">
+<aside class="sidebar">
  <div class="brand"><div class="logo">3D</div><div><strong>3D PRIMUS</strong><small>Produção & Custos</small></div></div>
  <a href="index.html" class="nav"><span>⌂</span><b>Menu Principal</b></a>
  <a href="producao_2.html" class="nav active"><span>📦</span><b>Pedidos</b></a>
@@ -100,22 +188,22 @@ td small { color: var(--muted); }
  <div class="foot">Módulo de Produção<br>3D Primus 2026.</div>
 </aside>
 
-<main class="main print-area">
+<main class="main">
 <header class="top">
  <div>
   <div class="eyebrow">Gestão de Fabricação</div>
   <h1>Pedidos de Produção</h1>
   <div class="sub">Acompanhe produções, prazos e andamento dos pedidos da loja.</div>
  </div>
- <div class="actions no-print">
-  <button type="button" class="secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Relatório</button>
+ <div class="actions">
+  <button type="button" class="secondary" onclick="printCleanReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Relatório</button>
   <button type="button" class="primary" onclick="openOrderModal()">＋ Novo Pedido</button>
  </div>
 </header>
 
 <div class="panel">
- <div class="toolbar no-print">
-  <input id="searchOrders" type="text" placeholder="Buscar por cliente, telefone ou produto..." oninput="renderOrders()">
+ <div class="toolbar">
+  <input id="searchOrders" type="text" placeholder="Buscar por nº pedido, cliente, telefone ou produto..." oninput="renderOrders()">
   <div class="date-group">
    <span>De:</span><input id="filterStart" type="date" onchange="renderOrders()">
    <span>Até:</span><input id="filterEnd" type="date" onchange="renderOrders()">
@@ -140,6 +228,7 @@ td small { color: var(--muted); }
   <table>
    <thead>
     <tr>
+     <th>Nº Pedido</th>
      <th>Produto / Cliente</th>
      <th>Início</th>
      <th>Prazo</th>
@@ -149,11 +238,11 @@ td small { color: var(--muted); }
      <th>Custo</th>
      <th>Comissão (7%)</th>
      <th>Maker</th>
-     <th class="no-print">Ações</th>
+     <th>Ações</th>
     </tr>
    </thead>
    <tbody id="orderRows">
-     <tr><td colspan="10" class="empty">Carregando pedidos da nuvem...</td></tr>
+     <tr><td colspan="11" class="empty">Carregando pedidos da nuvem...</td></tr>
    </tbody>
   </table>
  </div>
@@ -161,13 +250,82 @@ td small { color: var(--muted); }
 </main>
 </div>
 
+<!-- FOLHA DE RELATÓRIO ORGANIZADO (EXCLUSIVA PARA IMPRESSÃO / PDF) -->
+<section id="reportPrintSheet">
+  <div class="rep-header">
+    <div class="rep-brand">
+      <h1>3D PRIMUS</h1>
+      <div class="slogan">DO CONCEITO À CRIAÇÃO</div>
+      <p>Rua Luís Domingues, nº 1158 - Centro • Imperatriz - MA • Tel: (99) 98178-0355</p>
+    </div>
+    <div class="rep-meta">
+      <div class="badge-title">Relatório de Pedidos de Produção</div>
+      <p><strong>Filtros:</strong> <span id="repFilterInfo">Todos os pedidos</span></p>
+      <p><strong>Emitido em:</strong> <span id="repDateInfo">--/--/----</span></p>
+    </div>
+  </div>
+
+  <div class="rep-summary">
+    <div class="rep-box">
+      <span>Pedidos Listados</span>
+      <strong id="repSumCount">0</strong>
+    </div>
+    <div class="rep-box">
+      <span>Faturamento Total</span>
+      <strong id="repSumTotal">R$ 0,00</strong>
+    </div>
+    <div class="rep-box">
+      <span>Custo de Produção</span>
+      <strong id="repSumCost">R$ 0,00</strong>
+    </div>
+    <div class="rep-box">
+      <span>Comissão Total (7%)</span>
+      <strong id="repSumComm">R$ 0,00</strong>
+    </div>
+  </div>
+
+  <table class="rep-table">
+    <thead>
+      <tr>
+        <th style="width: 70px; text-align: center;">Nº Ped.</th>
+        <th>Produto / Descrição</th>
+        <th>Cliente / Contato</th>
+        <th style="width: 75px; text-align: center;">Início</th>
+        <th style="width: 75px; text-align: center;">Prazo</th>
+        <th style="width: 105px; text-align: center;">Status Prod.</th>
+        <th style="width: 85px; text-align: center;">Fin.</th>
+        <th style="width: 65px; text-align: center;">Maker</th>
+        <th style="width: 85px; text-align: right;">Total</th>
+        <th style="width: 80px; text-align: right;">Custo</th>
+        <th style="width: 80px; text-align: right;">Com. 7%</th>
+      </tr>
+    </thead>
+    <tbody id="repTableRows"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="8" style="text-align: right; text-transform: uppercase;">Totais do Relatório:</td>
+        <td id="repFootTotal" style="text-align: right;">R$ 0,00</td>
+        <td id="repFootCost" style="text-align: right;">R$ 0,00</td>
+        <td id="repFootComm" style="text-align: right;">R$ 0,00</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="rep-footer">
+    <span>3D Primus • Sistema de Gestão de Produção</span>
+    <span>Documento administrativo para acompanhamento interno</span>
+  </div>
+</section>
+
 <!-- MODAL DE PEDIDO -->
-<div class="modal hidden" id="orderModal">
+<div class="modal hidden no-print" id="orderModal">
  <div class="modal-card">
   <div class="modal-title"><h2 id="modalTitle">Novo Pedido</h2><button type="button" class="close" onclick="closeOrderModal()">✕</button></div>
   <form id="orderForm" onsubmit="saveOrder(event)">
    <input type="hidden" id="orderId">
    <div class="form-grid">
+    <label class="field">Nº Sequencial do Pedido *<input id="osNumber" type="number" min="1" required placeholder="Ex: 1"></label>
+    <label class="field">Maker Responsável<select id="responsible"><option value="Rafael">Rafael</option><option value="Daniel">Daniel</option><option value="Outro">Outro</option></select></label>
     <label class="field">Nome do cliente *<input id="client" required placeholder="Nome completo"></label>
     <label class="field">Telefone / WhatsApp<input id="phone" placeholder="(99) 99999-9999"></label>
     <label class="field full">Produto / descrição *<input id="product" required placeholder="Ex: Peça 3D personalizada"></label>
@@ -175,7 +333,6 @@ td small { color: var(--muted); }
     <label class="field">Prazo de entrega *<input id="deadline" type="date" required></label>
     <label class="field">Status de Produção<select id="status"><option>Orçamento</option><option>Aguardando material</option><option selected>Em produção</option><option>Finalizado</option><option>Entregue</option><option>Cancelado</option></select></label>
     <label class="field">Status Financeiro<select id="financialStatus"><option value="Pendente">Pendente</option><option value="Concluído">Concluído (OK)</option><option value="Inconsistente">Inconsistente</option></select></label>
-    <label class="field">Maker Responsável<select id="responsible"><option value="Rafael">Rafael</option><option value="Daniel">Daniel</option><option value="Outro">Outro</option></select></label>
     <label class="field">Valor total (R$) *<input id="total" type="number" min="0" step=".01" required placeholder="0,00"></label>
     <label class="field">Preço de custo (R$) *<input id="cost" type="number" min="0" step=".01" required placeholder="0,00"></label>
     <label class="field">Valor já recebido (R$)<input id="paid" type="number" min="0" step=".01" value="0" placeholder="0,00"></label>
@@ -190,7 +347,7 @@ td small { color: var(--muted); }
  </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden no-print"></div>
 
 <script>
 let orders = [];
@@ -198,6 +355,26 @@ let orders = [];
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
 const today = () => new Date().toISOString().slice(0,10);
+
+function formatSeqNumber(num) {
+    const parsed = parseInt(String(num || '').replace(/\D/g, ''), 10);
+    if (isNaN(parsed) || parsed <= 0) return '0001';
+    return String(parsed).padStart(4, '0');
+}
+
+function getNextSequentialNumber() {
+    if (!Array.isArray(orders) || orders.length === 0) return 1;
+    let maxNum = 0;
+    orders.forEach(o => {
+        const n = parseInt(String(o.osNumber || '').replace(/\D/g, ''), 10);
+        // Ignora números aleatórios de 4 dígitos antigos (> 5000) se quiser iniciar sequência limpa,
+        // ou considera o maior número válido existente
+        if (!isNaN(n) && n > maxNum && n < 9000) {
+            maxNum = n;
+        }
+    });
+    return maxNum + 1;
+}
 
 function toast(msg){
     let t = $('toast');
@@ -262,14 +439,14 @@ async function loadOrders() {
     renderOrders();
 }
 
-function renderOrders(){
+function getFilteredList() {
     let q = ($('searchOrders')?.value || '').toLowerCase();
     let f = ($('filterStatus')?.value || '').trim().toLowerCase();
     let fin = $('filterFinancial')?.value || '';
     let dStart = $('filterStart')?.value || '';
     let dEnd = $('filterEnd')?.value || '';
 
-    let list = orders.filter(o => {
+    return orders.filter(o => {
         if (!o) return false;
         
         if (f) {
@@ -282,15 +459,21 @@ function renderOrders(){
         if (dStart && o.startDate && o.startDate < dStart) return false;
         if (dEnd && o.startDate && o.startDate > dEnd) return false;
 
-        let queryStr = [o.client, o.phone, o.product, o.osNumber].join(' ').toLowerCase();
+        let seqFormatted = formatSeqNumber(o.osNumber);
+        let queryStr = [o.client, o.phone, o.product, o.osNumber, seqFormatted, '#' + seqFormatted].join(' ').toLowerCase();
         return queryStr.includes(q);
     });
-    
+}
+
+function renderOrders(){
+    let list = getFilteredList();
     let tbody = $('orderRows');
     if(!tbody) return;
+
     tbody.innerHTML = list.length ? list.map(o => `
         <tr>
-            <td><strong>${escapeHtml(o.product)}</strong><small>${escapeHtml(o.client)}</small></td>
+            <td><span class="order-num">#${formatSeqNumber(o.osNumber)}</span></td>
+            <td><strong>${escapeHtml(o.product)}</strong><small>${escapeHtml(o.client)} ${o.phone ? '• ' + escapeHtml(o.phone) : ''}</small></td>
             <td>${o.startDate?new Date(o.startDate+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</td>
             <td>${formatDeadline(o.deadline, o.status)}</td>
             <td>${pillProd(o.status)}</td>
@@ -299,19 +482,22 @@ function renderOrders(){
             <td>${money(o.cost)}</td>
             <td><strong style="color:var(--green)">${money((+o.total||0)*0.07)}</strong></td>
             <td>${escapeHtml(o.responsible)}</td>
-            <td class="no-print">
+            <td>
                 <div class="row-actions">
                     <button type="button" class="mini" onclick="editOrder('${o.id}')">Editar</button>
                     <button type="button" class="mini danger" onclick="deleteOrder('${o.id}')">×</button>
                 </div>
             </td>
         </tr>
-    `).join('') : `<tr><td colspan="10" class="empty">Nenhum pedido encontrado.</td></tr>`;
+    `).join('') : `<tr><td colspan="11" class="empty">Nenhum pedido encontrado.</td></tr>`;
 }
 
 function openOrderModal(){
     if($('orderForm'))$('orderForm').reset();
     if($('orderId'))$('orderId').value = '';
+    const nextNum = getNextSequentialNumber();
+    if($('modalTitle')) $('modalTitle').textContent = `Novo Pedido #${formatSeqNumber(nextNum)}`;
+    if($('osNumber')) $('osNumber').value = nextNum;
     if($('startDate'))$('startDate').value = today();
     if($('deadline'))$('deadline').value = today();
     let modal = $('orderModal');
@@ -327,20 +513,22 @@ function editOrder(id){
     let o = orders.find(x => x.id === id);
     if(!o) return;
     openOrderModal();
+    if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.osNumber)}`;
     if($('orderId'))$('orderId').value = o.id;
-    ['client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
-        if($(k))$(k).value = o[k] ?? '';
+    ['osNumber','client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
+        if($(k)) $(k).value = k === 'osNumber' ? (parseInt(String(o.osNumber || '').replace(/\D/g, ''), 10) || getNextSequentialNumber()) : (o[k] ?? '');
     });
 }
 
 async function saveOrder(e){
     e.preventDefault();
     let id = $('orderId')?.value || ('p' + Date.now());
-    let orderNum = $('orderId')?.value ? (orders.find(x => x.id === id)?.osNumber || Math.floor(1000 + Math.random() * 9000)) : Math.floor(1000 + Math.random() * 9000);
+    let rawSeq = parseInt($('osNumber')?.value, 10) || getNextSequentialNumber();
+    let formattedSeq = formatSeqNumber(rawSeq);
 
     let o = {
         id,
-        osNumber: String(orderNum),
+        osNumber: formattedSeq,
         client: $('client')?.value || '',
         phone: $('phone')?.value || '',
         product: $('product')?.value || '',
@@ -365,7 +553,7 @@ async function saveOrder(e){
         if(res.ok) {
             closeOrderModal();
             loadOrders();
-            toast('Pedido salvo na nuvem!');
+            toast(`Pedido #${formattedSeq} salvo na nuvem!`);
         } else {
             alert('Erro ao salvar pedido no servidor.');
         }
@@ -388,6 +576,83 @@ async function deleteOrder(id){
             alert('Erro de conexão com o servidor.');
         }
     }
+}
+
+function printCleanReport() {
+    const list = getFilteredList();
+    if (!list.length) {
+        alert('Nenhum pedido encontrado nos filtros atuais para imprimir.');
+        return;
+    }
+
+    // Ordena do menor número sequencial para o maior na fila de impressão
+    const sorted = [...list].sort((a, b) => {
+        const na = parseInt(String(a.osNumber || '0').replace(/\D/g, ''), 10) || 0;
+        const nb = parseInt(String(b.osNumber || '0').replace(/\D/g, ''), 10) || 0;
+        return na - nb;
+    });
+
+    // Monta descrição dos filtros ativos
+    const filters = [];
+    const st = $('filterStatus')?.value;
+    const fin = $('filterFinancial')?.value;
+    const d1 = $('filterStart')?.value;
+    const d2 = $('filterEnd')?.value;
+    const q = $('searchOrders')?.value.trim();
+
+    if (st) filters.push(`Status: ${st}`);
+    if (fin) filters.push(`Fin.: ${fin}`);
+    if (d1) filters.push(`De: ${new Date(d1 + 'T12:00:00').toLocaleDateString('pt-BR')}`);
+    if (d2) filters.push(`Até: ${new Date(d2 + 'T12:00:00').toLocaleDateString('pt-BR')}`);
+    if (q) filters.push(`Busca: "${q}"`);
+
+    $('repFilterInfo').textContent = filters.length ? filters.join(' | ') : 'Todos os pedidos';
+    $('repDateInfo').textContent = new Date().toLocaleString('pt-BR');
+
+    let sumTotal = 0;
+    let sumCost = 0;
+    let sumComm = 0;
+
+    $('repTableRows').innerHTML = sorted.map(o => {
+        const total = Number(o.total) || 0;
+        const cost = Number(o.cost) || 0;
+        const comm = total * 0.07;
+
+        sumTotal += total;
+        sumCost += cost;
+        sumComm += comm;
+
+        const dtStart = o.startDate ? new Date(o.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+        const dtDead = o.deadline ? new Date(o.deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+        const notesHtml = o.notes ? `<div style="font-size:10px; color:#64748b; margin-top:2px;">Obs: ${escapeHtml(o.notes)}</div>` : '';
+
+        return `
+            <tr>
+                <td style="text-align:center; font-weight:800; font-family:monospace;">#${formatSeqNumber(o.osNumber)}</td>
+                <td><strong>${escapeHtml(o.product)}</strong>${notesHtml}</td>
+                <td>${escapeHtml(o.client)}${o.phone ? `<div style="font-size:10px; color:#64748b;">${escapeHtml(o.phone)}</div>` : ''}</td>
+                <td style="text-align:center;">${dtStart}</td>
+                <td style="text-align:center;">${dtDead}</td>
+                <td style="text-align:center; font-weight:700;">${escapeHtml(o.status)}</td>
+                <td style="text-align:center;">${escapeHtml(o.financialStatus || 'Pendente')}</td>
+                <td style="text-align:center;">${escapeHtml(o.responsible)}</td>
+                <td style="text-align:right; font-weight:600;">${money(total)}</td>
+                <td style="text-align:right;">${money(cost)}</td>
+                <td style="text-align:right; font-weight:700; color:#16845b;">${money(comm)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    $('repSumCount').textContent = sorted.length;
+    $('repSumTotal').textContent = money(sumTotal);
+    $('repSumCost').textContent = money(sumCost);
+    $('repSumComm').textContent = money(sumComm);
+
+    $('repFootTotal').textContent = money(sumTotal);
+    $('repFootCost').textContent = money(sumCost);
+    $('repFootComm').textContent = money(sumComm);
+
+    window.print();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
