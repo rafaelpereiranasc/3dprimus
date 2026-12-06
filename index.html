@@ -16,14 +16,21 @@
   --line: #e3e9ef;
   --white: #fff;
   --red: #c83c48;
+  --green: #16845b;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: var(--bg); color: var(--ink); display: grid; place-items: center; min-height: 100vh; padding: 20px; }
 .container { width: min(460px, 100%); }
-.header { text-align: center; margin-bottom: 30px; }
+.header { text-align: center; margin-bottom: 24px; }
 .logo { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #2583cf, var(--orange)); display: grid; place-items: center; font-weight: 900; color: white; font-size: 22px; margin: 0 auto 15px; box-shadow: 0 8px 20px rgba(23,105,170,0.2); }
 h1 { margin: 0 0 6px; font-size: 24px; color: var(--navy); }
 p { color: var(--muted); font-size: 14px; margin: 0; }
+.role-bar { display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; }
+.role-badge { font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.role-badge.admin { background: #dcfce7; color: #15803d; }
+.role-badge.maker { background: #e0f2fe; color: #0369a1; }
+.logout-btn { background: #fff0f1; color: var(--red); border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+.logout-btn:hover { background: var(--red); color: white; }
 .grid { display: flex; flex-direction: column; gap: 14px; }
 .card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; text-decoration: none; color: var(--ink); box-shadow: 0 4px 16px rgba(24,52,76,0.04); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; align-items: center; gap: 16px; }
 .card:hover { transform: translateY(-2px); border-color: var(--blue); box-shadow: 0 8px 24px rgba(23,105,170,0.12); }
@@ -31,11 +38,11 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 .card h2 { margin: 0 0 2px; font-size: 16px; color: var(--navy); }
 .card p { margin: 0; font-size: 13px; color: var(--muted); }
 
-/* TELA DE LOGIN PROFISSIONAL COM ASTERISCOS */
-.login-overlay { position: fixed; inset: 0; background: rgba(16,36,58,0.85); display: grid; place-items: center; z-index: 9999; padding: 20px; }
+/* TELA DE LOGIN */
+.login-overlay { position: fixed; inset: 0; background: rgba(16,36,58,0.88); display: grid; place-items: center; z-index: 9999; padding: 20px; }
 .login-card { background: white; padding: 30px; border-radius: 20px; width: min(380px, 100%); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
-.login-card h2 { margin: 0 0 10px; color: var(--navy); font-size: 20px; }
-.login-card p { margin-bottom: 20px; font-size: 13px; }
+.login-card h2 { margin: 0 0 8px; color: var(--navy); font-size: 20px; }
+.login-card p { margin-bottom: 18px; font-size: 13px; }
 .login-card input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; text-align: center; margin-bottom: 14px; outline: none; }
 .login-card input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(23,105,170,0.15); }
 .login-card button { width: 100%; background: var(--blue); color: white; padding: 12px; border: 0; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
@@ -51,7 +58,7 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
  <div class="login-card">
   <div class="logo" style="width:50px; height:50px; font-size:18px; margin-bottom:12px;">3D</div>
   <h2>Acesso Restrito</h2>
-  <p>Digite a senha para acessar o sistema.</p>
+  <p>Digite a senha de <strong>Maker</strong> ou <strong>Administrador</strong>.</p>
   <form onsubmit="validarSenha(event)">
    <input type="password" id="senhaInput" placeholder="••••••••" required autofocus>
    <button type="submit">Entrar no Sistema</button>
@@ -66,8 +73,13 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
   <h1>3D PRIMUS</h1>
   <p>Painel de Controle Principal</p>
  </div>
+
+ <div id="roleBar" class="role-bar hidden">
+  <div>Perfil ativo: <span id="roleBadge" class="role-badge"></span></div>
+  <button type="button" class="logout-btn" onclick="sairSistema()"><i class="fa-solid fa-right-from-bracket"></i> Trocar / Sair</button>
+ </div>
+
  <div class="grid">
-  
   <!-- 1. Ordem de Serviço -->
   <a href="os_lista.html" class="card">
    <div class="card-icon"><i class="fa-solid fa-file-invoice"></i></div>
@@ -95,28 +107,77 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
    </div>
   </a>
 
+  <!-- 4. Financeiro (Somente Admin) -->
+  <a href="financeiro_e_faturamento.html" id="cardFinanceiro" class="card hidden">
+   <div class="card-icon" style="background:#fff7ed; color:#f28b27;"><i class="fa-solid fa-sack-dollar"></i></div>
+   <div>
+    <h2>4. Financeiro & Faturamento</h2>
+    <p>Fluxo de caixa, despesas da loja, cobranças e DRE.</p>
+   </div>
+  </a>
  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (sessionStorage.getItem('primus_auth') !== 'true') {
+function aplicarPerfilUI() {
+    const auth = sessionStorage.getItem('primus_auth');
+    const role = sessionStorage.getItem('primus_role');
+
+    if (auth !== 'true' || !role) {
         document.getElementById('loginModal').classList.remove('hidden');
+        document.getElementById('roleBar').classList.add('hidden');
+        return;
     }
-});
+
+    document.getElementById('loginModal').classList.add('hidden');
+    document.getElementById('roleBar').classList.remove('hidden');
+
+    const badge = document.getElementById('roleBadge');
+    const cardFin = document.getElementById('cardFinanceiro');
+
+    if (role === 'admin') {
+        badge.textContent = 'Administrador';
+        badge.className = 'role-badge admin';
+        cardFin.classList.remove('hidden');
+    } else {
+        badge.textContent = 'Maker (Produção)';
+        badge.className = 'role-badge maker';
+        cardFin.classList.add('hidden');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', aplicarPerfilUI);
 
 function validarSenha(e) {
     e.preventDefault();
-    let senha = document.getElementById('senhaInput').value;
-    if (senha === 'primus0809') {
+    const senha = document.getElementById('senhaInput').value;
+    const err = document.getElementById('erroMsg');
+
+    if (senha === 'odeioender3') {
         sessionStorage.setItem('primus_auth', 'true');
-        document.getElementById('loginModal').classList.add('hidden');
+        sessionStorage.setItem('primus_role', 'admin');
+        sessionStorage.setItem('primus_admin_key', senha);
+        err.style.display = 'none';
+        aplicarPerfilUI();
+    } else if (senha === 'primus0809') {
+        sessionStorage.setItem('primus_auth', 'true');
+        sessionStorage.setItem('primus_role', 'maker');
+        sessionStorage.removeItem('primus_admin_key');
+        err.style.display = 'none';
+        aplicarPerfilUI();
     } else {
-        let err = document.getElementById('erroMsg');
         err.style.display = 'block';
         document.getElementById('senhaInput').value = '';
         document.getElementById('senhaInput').focus();
     }
+}
+
+function sairSistema() {
+    sessionStorage.removeItem('primus_auth');
+    sessionStorage.removeItem('primus_role');
+    sessionStorage.removeItem('primus_admin_key');
+    document.getElementById('senhaInput').value = '';
+    aplicarPerfilUI();
 }
 </script>
 </body>
