@@ -34,7 +34,7 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 .nav span { display: inline-block; width: 20px; text-align: center; }
 .sidebar .foot { margin-top: auto; color: #a8bdcf; font-size: 12px; line-height: 1.5; padding: 12px; }
 .main { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 36px); }
-.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
 .eyebrow { color: var(--green); font-weight: 750; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
 .top h1 { margin: 5px 0; font-size: clamp(23px, 3vw, 30px); }
 .sub { color: var(--muted); font-size: 14px; }
@@ -76,12 +76,19 @@ td small { color: var(--muted); }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: #526373; }
 .field.full { grid-column: 1/-1; }
 .field input, .field select, .field textarea { width: 100%; font-weight: 400; }
+.input-with-btn { display: flex; gap: 6px; align-items: stretch; }
+.input-with-btn select { flex: 1; }
+.input-with-btn button { padding: 0 12px; background: #e7eff7; color: var(--navy); border-radius: 9px; font-size: 14px; font-weight: 800; }
+.input-with-btn button:hover { background: var(--blue); color: #fff; }
 .form-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 18px 18px; }
 .modal { position: fixed; inset: 0; background: rgba(16,36,58,0.6); display: grid; place-items: center; padding: 16px; z-index: 1000; }
 .modal-card { background: white; border-radius: 17px; width: min(720px, 100%); max-height: 92vh; overflow: auto; box-shadow: 0 20px 70px rgba(0,0,0,0.15); }
+.modal-card.sm { width: min(440px, 100%); }
 .modal-title { padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: center; }
 .modal-title h2 { margin: 0; font-size: 20px; color: var(--navy); }
 .close { background: #edf2f7; }
+.maker-list { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.maker-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; font-size: 14px; font-weight: 600; }
 .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 
 /* 1. FOLHA DE RELATÓRIO GERAL (PAISAGEM) */
@@ -103,7 +110,7 @@ td small { color: var(--muted); }
 .rep-table tfoot td { background: #f1f5f9; border: 1px solid #94a3b8; font-weight: 800; font-size: 11.5px; color: #0f172a; }
 .rep-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
 
-/* 2. COMPROVANTE INDIVIDUAL DO CLIENTE */
+/* 2. COMPROVANTE INDIVIDUAL DO CLIENTE (RETRATO) */
 #clientReceiptSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; border: 1.5px solid #10243a; border-radius: 10px; padding: 22px 26px; max-width: 780px; margin: 0 auto; }
 .rc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 12px; margin-bottom: 16px; }
 .rc-head h1 { margin: 0; font-size: 22px; font-weight: 900; color: #10243a; }
@@ -166,6 +173,7 @@ td small { color: var(--muted); }
   <div class="sub">Acompanhe produções, prazos e andamento dos pedidos da loja.</div>
  </div>
  <div class="actions">
+  <button type="button" class="secondary" onclick="openMakersModal()"><i class="fa-solid fa-user-gear"></i> Makers</button>
   <button type="button" class="secondary" onclick="printCleanReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Relatório</button>
   <button type="button" class="primary" onclick="openOrderModal()">＋ Novo Pedido</button>
  </div>
@@ -368,7 +376,12 @@ td small { color: var(--muted); }
    <input type="hidden" id="orderId">
    <div class="form-grid">
     <label class="field">Nº Sequencial do Pedido *<input id="osNumber" type="number" min="1" required placeholder="Ex: 1"></label>
-    <label class="field">Maker Responsável<select id="responsible"><option value="Rafael">Rafael</option><option value="Daniel">Daniel</option><option value="Outro">Outro</option></select></label>
+    <label class="field">Maker Responsável
+      <div class="input-with-btn">
+        <select id="responsible"></select>
+        <button type="button" onclick="openMakersModal()" title="Adicionar ou excluir Maker">＋</button>
+      </div>
+    </label>
     <label class="field">Nome do cliente *<input id="client" required placeholder="Nome completo"></label>
     <label class="field">Telefone / WhatsApp<input id="phone" placeholder="(99) 99999-9999"></label>
     <label class="field full">Produto / descrição *<input id="product" required placeholder="Ex: Peça 3D personalizada"></label>
@@ -390,10 +403,28 @@ td small { color: var(--muted); }
  </div>
 </div>
 
+<!-- MODAL GERENCIAR MAKERS -->
+<div class="modal hidden no-print" id="makersModal" style="z-index: 1100;">
+  <div class="modal-card sm">
+    <div class="modal-title">
+      <h2>Gerenciar Makers</h2>
+      <button type="button" class="close" onclick="closeMakersModal()">✕</button>
+    </div>
+    <form onsubmit="addMaker(event)" style="padding: 16px 20px 0; display: flex; gap: 8px;">
+      <input id="newMakerName" required placeholder="Nome do novo maker..." style="flex:1;">
+      <button type="submit" class="primary">Adicionar</button>
+    </form>
+    <div class="maker-list" id="makersListContainer">
+      <div class="empty">Carregando makers...</div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden no-print"></div>
 
 <script>
 let orders = [];
+let makers = [];
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
@@ -429,6 +460,100 @@ function toast(msg){
 }
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* GERENCIAMENTO DE MAKERS NO SUPABASE */
+async function loadMakers(selectedName = null) {
+    try {
+        const res = await fetch('/api/makers');
+        if (res.ok) {
+            const data = await res.json();
+            makers = Array.isArray(data) && data.length ? data : [{ id: '1', name: 'Rafael' }, { id: '2', name: 'Daniel' }];
+        }
+    } catch (e) {
+        if (!makers.length) makers = [{ id: '1', name: 'Rafael' }, { id: '2', name: 'Daniel' }];
+    }
+    populateMakerSelect(selectedName);
+    renderMakersList();
+}
+
+function populateMakerSelect(selectedName = null) {
+    const sel = $('responsible');
+    if (!sel) return;
+    const currentVal = selectedName || sel.value;
+    const listNames = makers.map(m => m.name);
+    if (currentVal && !listNames.includes(currentVal)) {
+        listNames.push(currentVal);
+    }
+    sel.innerHTML = listNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    if (currentVal && listNames.includes(currentVal)) {
+        sel.value = currentVal;
+    }
+}
+
+function renderMakersList() {
+    const container = $('makersListContainer');
+    if (!container) return;
+    container.innerHTML = makers.length ? makers.map(m => `
+        <div class="maker-item">
+            <span><i class="fa-solid fa-user" style="color:var(--blue); margin-right:8px;"></i>${escapeHtml(m.name)}</span>
+            <button type="button" class="mini danger" onclick="deleteMaker('${m.id}', '${escapeHtml(m.name)}')" title="Excluir Maker">Excluir</button>
+        </div>
+    `).join('') : '<div class="empty">Nenhum maker cadastrado.</div>';
+}
+
+function openMakersModal() {
+    $('newMakerName').value = '';
+    renderMakersList();
+    $('makersModal')?.classList.remove('hidden');
+}
+
+function closeMakersModal() {
+    $('makersModal')?.classList.add('hidden');
+}
+
+async function addMaker(e) {
+    e.preventDefault();
+    const nameInput = $('newMakerName');
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    try {
+        const res = await fetch('/api/makers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        if (res.ok) {
+            nameInput.value = '';
+            await loadMakers(name);
+            toast(`Maker "${name}" cadastrado!`);
+        } else {
+            alert('Erro ao cadastrar maker no servidor.');
+        }
+    } catch (err) {
+        alert('Erro de conexão com o servidor.');
+    }
+}
+
+async function deleteMaker(id, name) {
+    if (makers.length <= 1) {
+        alert('É necessário manter pelo menos 1 maker cadastrado.');
+        return;
+    }
+    if (confirm(`Excluir o maker "${name}" da lista? (Os pedidos antigos dele não serão apagados)`)) {
+        try {
+            const res = await fetch(`/api/makers/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                await loadMakers();
+                toast(`Maker "${name}" removido.`);
+            } else {
+                alert('Erro ao excluir maker.');
+            }
+        } catch (err) {
+            alert('Erro de conexão com o servidor.');
+        }
+    }
+}
 
 function pillProd(s){
     let cls = s==='Finalizado'||s==='Entregue'?'done':s==='Em produção'?'progress':s==='Cancelado'?'late':'wait';
@@ -545,6 +670,7 @@ function openOrderModal(){
     if($('osNumber')) $('osNumber').value = nextNum;
     if($('startDate'))$('startDate').value = today();
     if($('deadline'))$('deadline').value = today();
+    populateMakerSelect();
     let modal = $('orderModal');
     if(modal) modal.classList.remove('hidden');
 }
@@ -560,6 +686,7 @@ function editOrder(id){
     openOrderModal();
     if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.osNumber)}`;
     if($('orderId'))$('orderId').value = o.id;
+    populateMakerSelect(o.responsible);
     ['osNumber','client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
         if($(k)) $(k).value = k === 'osNumber' ? (parseOrderSeq(o.osNumber) || getNextSequentialNumber()) : (o[k] ?? '');
     });
@@ -655,7 +782,6 @@ function printClientReceipt(id) {
     restCell.classList.remove('highlight', 'paid-ok');
     restCell.classList.add(rest > 0.01 ? 'highlight' : 'paid-ok');
 
-    // Ajusta orientação da página para retrato no comprovante
     let dynStyle = document.getElementById('dynamicPrintPageStyle');
     if (!dynStyle) {
         dynStyle = document.createElement('style');
@@ -739,7 +865,6 @@ function printCleanReport() {
     $('repFootCost').textContent = money(sumCost);
     $('repFootComm').textContent = money(sumComm);
 
-    // Ajusta orientação da página para paisagem no relatório geral
     let dynStyle = document.getElementById('dynamicPrintPageStyle');
     if (!dynStyle) {
         dynStyle = document.createElement('style');
@@ -754,8 +879,9 @@ function printCleanReport() {
     window.print();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    loadOrders();
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadMakers();
+    await loadOrders();
 });
 </script>
 </body>
