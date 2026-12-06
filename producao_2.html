@@ -83,93 +83,29 @@ td small { color: var(--muted); }
 .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 
 /* FOLHA DE RELATÓRIO ORGANIZADO (EXCLUSIVA PARA IMPRESSÃO / PDF) */
-#reportPrintSheet {
-  display: none;
-  background: #fff;
-  color: #111;
-  font-family: Inter, Segoe UI, Arial, sans-serif;
-}
-.rep-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  border-bottom: 2px solid #10243a;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-}
+#reportPrintSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; }
+.rep-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 12px; margin-bottom: 14px; }
 .rep-brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #10243a; letter-spacing: .5px; }
 .rep-brand .slogan { font-size: 10px; font-weight: 700; color: #f28b27; letter-spacing: 1.2px; text-transform: uppercase; margin: 2px 0 4px; }
 .rep-brand p { margin: 0; font-size: 11px; color: #475569; }
 .rep-meta { text-align: right; }
 .rep-meta .badge-title { display: inline-block; background: #10243a; color: #fff; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 4px; letter-spacing: .6px; text-transform: uppercase; }
 .rep-meta p { margin: 4px 0 0; font-size: 11px; color: #334155; }
-.rep-summary {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.rep-box {
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  border-radius: 6px;
-  padding: 8px 10px;
-}
+.rep-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.rep-box { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; padding: 8px 10px; }
 .rep-box span { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
 .rep-box strong { display: block; font-size: 14px; color: #0f172a; margin-top: 2px; }
 .rep-table { width: 100%; min-width: 100%; border-collapse: collapse; font-size: 11px; }
-.rep-table th {
-  background: #e2e8f0;
-  color: #0f172a;
-  border: 1px solid #94a3b8;
-  padding: 7px 8px;
-  font-size: 10px;
-  text-transform: uppercase;
-  font-weight: 800;
-}
-.rep-table td {
-  border: 1px solid #cbd5e1;
-  padding: 7px 8px;
-  font-size: 11px;
-  color: #1e293b;
-  vertical-align: top;
-}
-.rep-table tfoot td {
-  background: #f1f5f9;
-  border: 1px solid #94a3b8;
-  font-weight: 800;
-  font-size: 11.5px;
-  color: #0f172a;
-}
-.rep-footer {
-  margin-top: 14px;
-  padding-top: 8px;
-  border-top: 1px solid #cbd5e1;
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: #64748b;
-}
+.rep-table th { background: #e2e8f0; color: #0f172a; border: 1px solid #94a3b8; padding: 7px 8px; font-size: 10px; text-transform: uppercase; font-weight: 800; }
+.rep-table td { border: 1px solid #cbd5e1; padding: 7px 8px; font-size: 11px; color: #1e293b; vertical-align: top; }
+.rep-table tfoot td { background: #f1f5f9; border: 1px solid #94a3b8; font-weight: 800; font-size: 11.5px; color: #0f172a; }
+.rep-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
 
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 10mm;
-  }
-  body {
-    background: #fff !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .app, .modal, .toast, .no-print {
-    display: none !important;
-  }
-  #reportPrintSheet {
-    display: block !important;
-    width: 100% !important;
-  }
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app, .modal, .toast, .no-print { display: none !important; }
+  #reportPrintSheet { display: block !important; width: 100% !important; }
   .rep-table { page-break-inside: auto; }
   .rep-table tr { page-break-inside: avoid; page-break-after: auto; }
   .rep-table thead { display: table-header-group; }
@@ -185,7 +121,7 @@ td small { color: var(--muted); }
  <a href="calculadora_3d.html" class="nav"><span>🧮</span><b>Calculadora 3D</b></a>
  <a href="financeiro_e_faturamento.html" class="nav"><span>＄</span><b>Financeiro</b></a>
  <a href="comissoes.html" class="nav"><span>％</span><b>Comissão (7%)</b></a>
- <div class="foot">Módulo de Produção<br>3D Primus 2026.</div>
+ <div class="foot">Módulo de Produção • Nuvem<br>3D Primus 2026.</div>
 </aside>
 
 <main class="main">
@@ -351,7 +287,6 @@ td small { color: var(--muted); }
 
 <script>
 let orders = [];
-let seqCache = JSON.parse(localStorage.getItem('3dprimus_seq_map') || '{}');
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
@@ -368,62 +303,12 @@ function formatSeqNumber(num) {
     return String(parsed).padStart(4, '0');
 }
 
-// Atribui numeração sequencial única (0001, 0002, 0003...) do mais antigo para o mais recente
-function assignSequentialNumbers(rawList) {
-    if (!Array.isArray(rawList)) return [];
-
-    // Ordena cronologicamente do mais antigo para o mais novo para calcular a sequência real
-    const oldestFirst = [...rawList].sort((a, b) => {
-        const da = a.startDate || '';
-        const db = b.startDate || '';
-        if (da !== db) return da.localeCompare(db);
-        return String(a.id || '').localeCompare(String(b.id || ''));
-    });
-
-    const assignedMap = {};
-    let counter = 1;
-
-    oldestFirst.forEach(item => {
-        // Verifica se já existe número sequencial válido vindo da API ou salvo no cache local
-        const apiNum = parseOrderSeq(item.osNumber || item.os_number || item.orderNumber);
-        const cachedNum = parseOrderSeq(seqCache[item.id]);
-
-        let finalNum = 0;
-        if (apiNum > 0 && apiNum < 1000) {
-            finalNum = apiNum;
-        } else if (cachedNum > 0) {
-            finalNum = cachedNum;
-        } else {
-            finalNum = counter;
-        }
-
-        // Garante que nunca haja número repetido
-        while (Object.values(assignedMap).includes(finalNum)) {
-            finalNum++;
-        }
-
-        assignedMap[item.id] = finalNum;
-        seqCache[item.id] = finalNum;
-        if (finalNum >= counter) {
-            counter = finalNum + 1;
-        }
-    });
-
-    localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
-
-    // Mantém a ordem original de exibição na tela, injetando o computedSeq único em cada pedido
-    return rawList.map(item => ({
-        ...item,
-        computedSeq: assignedMap[item.id]
-    }));
-}
-
 function getNextSequentialNumber() {
     if (!Array.isArray(orders) || orders.length === 0) return 1;
     let maxNum = 0;
     orders.forEach(o => {
-        const n = o.computedSeq || parseOrderSeq(o.osNumber);
-        if (n > maxNum) maxNum = n;
+        const n = parseOrderSeq(o.osNumber);
+        if (n > maxNum && n < 5000) maxNum = n;
     });
     return maxNum + 1;
 }
@@ -484,7 +369,7 @@ async function loadOrders() {
     try {
         let res = await fetch('/api/orders');
         let data = await res.json();
-        orders = assignSequentialNumbers(Array.isArray(data) ? data : []);
+        orders = Array.isArray(data) ? data : [];
     } catch(e) {
         orders = [];
     }
@@ -511,8 +396,8 @@ function getFilteredList() {
         if (dStart && o.startDate && o.startDate < dStart) return false;
         if (dEnd && o.startDate && o.startDate > dEnd) return false;
 
-        let seqFormatted = formatSeqNumber(o.computedSeq);
-        let queryStr = [o.client, o.phone, o.product, o.computedSeq, seqFormatted, '#' + seqFormatted].join(' ').toLowerCase();
+        let seqFormatted = formatSeqNumber(o.osNumber);
+        let queryStr = [o.client, o.phone, o.product, o.osNumber, seqFormatted, '#' + seqFormatted].join(' ').toLowerCase();
         return queryStr.includes(q);
     });
 }
@@ -524,7 +409,7 @@ function renderOrders(){
 
     tbody.innerHTML = list.length ? list.map(o => `
         <tr>
-            <td><span class="order-num">#${formatSeqNumber(o.computedSeq)}</span></td>
+            <td><span class="order-num">#${formatSeqNumber(o.osNumber)}</span></td>
             <td><strong>${escapeHtml(o.product)}</strong><small>${escapeHtml(o.client)} ${o.phone ? '• ' + escapeHtml(o.phone) : ''}</small></td>
             <td>${o.startDate?new Date(o.startDate+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</td>
             <td>${formatDeadline(o.deadline, o.status)}</td>
@@ -565,25 +450,21 @@ function editOrder(id){
     let o = orders.find(x => x.id === id);
     if(!o) return;
     openOrderModal();
-    if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.computedSeq)}`;
+    if($('modalTitle')) $('modalTitle').textContent = `Editar Pedido #${formatSeqNumber(o.osNumber)}`;
     if($('orderId'))$('orderId').value = o.id;
     ['osNumber','client','phone','product','startDate','deadline','status','financialStatus','responsible','total','cost','paid','paymentMethod','notes'].forEach(k => {
-        if($(k)) $(k).value = k === 'osNumber' ? o.computedSeq : (o[k] ?? '');
+        if($(k)) $(k).value = k === 'osNumber' ? (parseOrderSeq(o.osNumber) || getNextSequentialNumber()) : (o[k] ?? '');
     });
 }
 
 async function saveOrder(e){
     e.preventDefault();
-    let id = $('orderId')?.value || ('p' + Date.now());
+    let id = $('orderId')?.value || '';
     let rawSeq = parseInt($('osNumber')?.value, 10) || getNextSequentialNumber();
     let formattedSeq = formatSeqNumber(rawSeq);
 
-    // Salva também no mapa local garantindo persistência mesmo se o backend ignorar o campo osNumber
-    seqCache[id] = rawSeq;
-    localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
-
     let o = {
-        id,
+        id: id || undefined,
         osNumber: formattedSeq,
         client: $('client')?.value || '',
         phone: $('phone')?.value || '',
@@ -609,7 +490,7 @@ async function saveOrder(e){
         if(res.ok) {
             closeOrderModal();
             loadOrders();
-            toast(`Pedido #${formattedSeq} salvo na nuvem!`);
+            toast(`Pedido #${formattedSeq} salvo no Supabase!`);
         } else {
             alert('Erro ao salvar pedido no servidor.');
         }
@@ -623,8 +504,6 @@ async function deleteOrder(id){
         try {
             let res = await fetch(`/api/orders/${id}`, { method: 'DELETE' });
             if(res.ok) {
-                delete seqCache[id];
-                localStorage.setItem('3dprimus_seq_map', JSON.stringify(seqCache));
                 loadOrders();
                 toast('Pedido excluído.');
             } else {
@@ -643,7 +522,7 @@ function printCleanReport() {
         return;
     }
 
-    const sorted = [...list].sort((a, b) => (a.computedSeq || 0) - (b.computedSeq || 0));
+    const sorted = [...list].sort((a, b) => parseOrderSeq(a.osNumber) - parseOrderSeq(b.osNumber));
 
     const filters = [];
     const st = $('filterStatus')?.value;
@@ -680,7 +559,7 @@ function printCleanReport() {
 
         return `
             <tr>
-                <td style="text-align:center; font-weight:800; font-family:monospace;">#${formatSeqNumber(o.computedSeq)}</td>
+                <td style="text-align:center; font-weight:800; font-family:monospace;">#${formatSeqNumber(o.osNumber)}</td>
                 <td><strong>${escapeHtml(o.product)}</strong>${notesHtml}</td>
                 <td>${escapeHtml(o.client)}${o.phone ? `<div style="font-size:10px; color:#64748b;">${escapeHtml(o.phone)}</div>` : ''}</td>
                 <td style="text-align:center;">${dtStart}</td>
