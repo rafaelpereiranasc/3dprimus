@@ -17,6 +17,7 @@
   --white: #fff;
   --green: #16845b;
   --red: #c83c48;
+  --yellow: #b77908;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: var(--bg); color: var(--ink); }
@@ -33,40 +34,73 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 .nav span { display: inline-block; width: 20px; text-align: center; }
 .sidebar .foot { margin-top: auto; color: #a8bdcf; font-size: 12px; line-height: 1.5; padding: 12px; }
 .main { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 36px); }
-.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
 .eyebrow { color: var(--blue); font-weight: 750; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
 .top h1 { margin: 5px 0; font-size: clamp(23px, 3vw, 30px); }
 .sub { color: var(--muted); font-size: 14px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .primary { background: var(--blue); color: #fff; }
+.success { background: var(--green); color: #fff; }
 .secondary { background: #e7eff7; color: var(--navy); }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
-.metric, .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 20px; box-shadow: 0 4px 16px rgba(24,52,76,0.04); }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.metric, .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 18px; box-shadow: 0 4px 16px rgba(24,52,76,0.04); }
 .metric .label { font-size: 13px; color: var(--muted); }
-.metric .value { font-size: 26px; font-weight: 800; margin: 8px 0 2px; color: var(--blue); }
+.metric .value { font-size: 23px; font-weight: 800; margin: 8px 0 4px; color: var(--navy); }
+.metric .hint { font-size: 12px; color: var(--muted); }
 .toolbar { padding: 14px; display: flex; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); align-items: center; }
-input, select { border: 1px solid #d8e1e9; border-radius: 9px; padding: 10px 11px; background: white; color: var(--ink); min-width: 0; }
+input, select { border: 1px solid #d8e1e9; border-radius: 9px; padding: 9px 11px; background: white; color: var(--ink); min-width: 0; font-size: 13px; }
 input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue); }
 .toolbar input[type="text"] { flex: 1; min-width: 180px; }
 .date-group { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .date-group input { width: 135px; }
 .table-wrap { overflow: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+table { width: 100%; border-collapse: collapse; min-width: 820px; }
 th { text-align: left; background: #f8fafc; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; padding: 13px 14px; }
-td { padding: 14px; border-top: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+td { padding: 13px 14px; border-top: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
 td strong { display: block; font-size: 13.5px; }
+.pill { display: inline-block; border-radius: 20px; padding: 4px 9px; font-size: 11px; font-weight: 750; }
+.pill.paid { background: #dcfce7; color: #15803d; }
+.pill.pending { background: #fff4d9; color: #b77908; }
+.mini { padding: 6px 10px; font-size: 12px; border-radius: 7px; font-weight: 650; display: inline-flex; align-items: center; gap: 5px; }
+.mini.pay { background: #dcfce7; color: #15803d; }
+.mini.pay:hover { background: #16a34a; color: #fff; }
+.mini.undo { background: #f1f5f9; color: #475569; }
+.mini.undo:hover { background: #cbd5e1; color: #0f172a; }
 .empty { padding: 35px; text-align: center; color: var(--muted); }
+.hidden { display: none !important; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+/* FOLHA DE IMPRESSÃO A4 (ACERTO DE COMISSÃO) */
+#commPrintSheet { display: none; background: #fff; color: #111; font-family: Inter, Segoe UI, Arial, sans-serif; }
+.cp-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #10243a; padding-bottom: 10px; margin-bottom: 14px; }
+.cp-head h1 { margin: 0; font-size: 20px; font-weight: 900; color: #10243a; }
+.cp-head .slogan { font-size: 10px; font-weight: 700; color: #f28b27; letter-spacing: 1.2px; text-transform: uppercase; }
+.cp-head p { margin: 2px 0 0; font-size: 11px; color: #475569; }
+.cp-badge { background: #10243a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; display: inline-block; }
+.cp-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.cp-box { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; padding: 8px 10px; }
+.cp-box span { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+.cp-box strong { display: block; font-size: 13.5px; color: #0f172a; margin-top: 2px; }
+.cp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.cp-table th { background: #e2e8f0; border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; }
+.cp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+.cp-table tfoot td { background: #f1f5f9; border: 1px solid #94a3b8; font-weight: 800; font-size: 11.5px; }
+.cp-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 34px; padding: 0 20px; }
+.cp-sign-line { border-top: 1px solid #334155; text-align: center; padding-top: 6px; font-size: 11px; color: #334155; }
+.cp-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+
+@media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print {
-  body * { visibility: hidden; }
-  .print-area, .print-area * { visibility: visible; }
-  .print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; }
-  .no-print { display: none !important; }
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app, .toast, .no-print { display: none !important; }
+  #commPrintSheet { display: block !important; width: 100% !important; }
 }
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar no-print">
+<div class="app no-print">
+<aside class="sidebar">
  <div class="brand"><div class="logo">3D</div><div><strong>3D PRIMUS</strong><small>Produção & Custos</small></div></div>
  <a href="index.html" class="nav"><span>⌂</span><b>Menu Principal</b></a>
  <a href="producao_2.html" class="nav"><span>📦</span><b>Pedidos</b></a>
@@ -76,23 +110,24 @@ td strong { display: block; font-size: 13.5px; }
  <div class="foot">Módulo de Produção • Nuvem<br>3D Primus 2026.</div>
 </aside>
 
-<main class="main print-area">
+<main class="main">
 <header class="top">
  <div>
   <div class="eyebrow">Gestão de Pagamentos</div>
   <h1>Comissões dos Makers (7%)</h1>
-  <div class="sub">Acompanhe os valores de comissão calculados sobre o faturamento dos pedidos na nuvem.</div>
+  <div class="sub">Controle de comissões a pagar, baixas de acerto e comprovante de pagamento na nuvem.</div>
  </div>
- <div class="actions no-print">
-  <button type="button" class="secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Relatório</button>
+ <div class="actions">
+  <button type="button" class="success" id="btnPayBatch" onclick="payAllFilteredPending()"><i class="fa-solid fa-check-double"></i> Dar Baixa nos Pendentes</button>
+  <button type="button" class="secondary" onclick="printCommissionReport()"><i class="fa-solid fa-print"></i> Imprimir Acerto / Relatório</button>
  </div>
 </header>
 
 <div class="cards" id="commissionMetrics"></div>
 
 <div class="panel" style="padding:0; overflow:hidden;">
- <div class="toolbar no-print">
-  <input id="searchCommission" type="text" placeholder="Buscar por cliente, produto ou maker..." oninput="renderCommissions()">
+ <div class="toolbar">
+  <input id="searchCommission" type="text" placeholder="Buscar por nº pedido, cliente, produto ou maker..." oninput="renderCommissions()">
   <div class="date-group">
    <span>De:</span><input id="filterStart" type="date" onchange="renderCommissions()">
    <span>Até:</span><input id="filterEnd" type="date" onchange="renderCommissions()">
@@ -100,20 +135,28 @@ td strong { display: block; font-size: 13.5px; }
   <select id="filterMaker" onchange="renderCommissions()">
    <option value="">Maker (Todos)</option>
   </select>
+  <select id="filterPayStatus" onchange="renderCommissions()">
+   <option value="">Status Comissão (Todos)</option>
+   <option value="pending">A Pagar (Pendentes)</option>
+   <option value="paid">Já Pagas (Quitadas)</option>
+  </select>
  </div>
  <div class="table-wrap">
   <table>
    <thead>
     <tr>
      <th>Nº Pedido / Produto</th>
+     <th>Data</th>
      <th>Cliente</th>
-     <th>Maker Responsável</th>
-     <th>Valor Total do Pedido</th>
+     <th>Maker</th>
+     <th>Valor Pedido</th>
      <th>Comissão (7%)</th>
+     <th>Status Acerto</th>
+     <th>Ação</th>
     </tr>
    </thead>
    <tbody id="commissionRows">
-    <tr><td colspan="5" class="empty">Carregando comissões da nuvem...</td></tr>
+    <tr><td colspan="8" class="empty">Carregando comissões da nuvem...</td></tr>
    </tbody>
   </table>
  </div>
@@ -121,58 +164,189 @@ td strong { display: block; font-size: 13.5px; }
 </main>
 </div>
 
+<!-- FOLHA DE IMPRESSÃO A4 (ACERTO DE COMISSÃO) -->
+<section id="commPrintSheet">
+  <div class="cp-head">
+    <div>
+      <h1>3D PRIMUS</h1>
+      <div class="slogan">DO CONCEITO À CRIAÇÃO</div>
+      <p>Rua Luís Domingues, nº 1158 - Centro • Imperatriz - MA • Tel: (99) 98178-0355</p>
+    </div>
+    <div style="text-align:right;">
+      <div class="cp-badge">Relatório / Recibo de Comissões (7%)</div>
+      <p><strong>Maker:</strong> <span id="cpMakerLabel">Todos</span></p>
+      <p><strong>Filtros:</strong> <span id="cpFilterLabel">Todo o histórico</span></p>
+      <p><strong>Emitido em:</strong> <span id="cpDateLabel">--/--/----</span></p>
+    </div>
+  </div>
+
+  <div class="cp-summary">
+    <div class="cp-box">
+      <span>Pedidos Listados</span>
+      <strong id="cpSumCount">0</strong>
+    </div>
+    <div class="cp-box">
+      <span>Faturamento Base</span>
+      <strong id="cpSumFat">R$ 0,00</strong>
+    </div>
+    <div class="cp-box">
+      <span>Comissão Pendente</span>
+      <strong id="cpSumPending">R$ 0,00</strong>
+    </div>
+    <div class="cp-box">
+      <span>Comissão Quitada</span>
+      <strong id="cpSumPaid">R$ 0,00</strong>
+    </div>
+  </div>
+
+  <table class="cp-table">
+    <thead>
+      <tr>
+        <th style="width:65px; text-align:center;">Nº Ped.</th>
+        <th style="width:75px; text-align:center;">Data</th>
+        <th>Produto / Cliente</th>
+        <th style="width:80px; text-align:center;">Maker</th>
+        <th style="width:90px; text-align:right;">Valor Ped.</th>
+        <th style="width:85px; text-align:right;">Com. 7%</th>
+        <th style="width:110px; text-align:center;">Situação</th>
+      </tr>
+    </thead>
+    <tbody id="cpTableRows"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4" style="text-align:right; text-transform:uppercase;">Totais Consolidados:</td>
+        <td id="cpFootFat" style="text-align:right;">R$ 0,00</td>
+        <td id="cpFootCom" style="text-align:right;">R$ 0,00</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="cp-signs">
+    <div class="cp-sign-line">
+      <strong>3D PRIMUS</strong><br>Autorização / Financeiro
+    </div>
+    <div class="cp-sign-line">
+      <strong id="cpSignMaker">Maker Responsável</strong><br>Assinatura / Recebimento
+    </div>
+  </div>
+
+  <div class="cp-foot">
+    <span>3D Primus • Gestão de Comissões de Produção</span>
+    <span>Documento administrativo para conferência e acerto</span>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden no-print"></div>
+
 <script>
 let ordersCache = [];
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const today = () => new Date().toISOString().slice(0,10);
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2600);
+}
 
 async function loadCommissionsData() {
     try {
-        let res = await fetch('/api/orders');
-        let data = await res.json();
-        ordersCache = Array.isArray(data) ? data : [];
+        const [ordersRes, makersRes] = await Promise.all([
+            fetch('/api/orders'),
+            fetch('/api/makers').catch(() => null)
+        ]);
+        if (ordersRes.ok) {
+            const data = await ordersRes.json();
+            ordersCache = Array.isArray(data) ? data : [];
+        }
+        let makersFromApi = [];
+        if (makersRes && makersRes.ok) {
+            const mData = await makersRes.json();
+            if (Array.isArray(mData)) makersFromApi = mData.map(m => m.name);
+        }
+        updateMakerDropdown(makersFromApi);
     } catch(e) {
         ordersCache = [];
     }
-    updateMakerDropdown();
     renderCommissions();
 }
 
-function updateMakerDropdown() {
+function updateMakerDropdown(makersFromApi = []) {
     let select = $('filterMaker');
     if(!select) return;
     let currentVal = select.value;
-    let makers = [...new Set(ordersCache.map(o => (o.responsible || '').trim()).filter(Boolean))].sort();
+    let fromOrders = ordersCache.map(o => (o.responsible || '').trim()).filter(Boolean);
+    let makers = [...new Set([...makersFromApi, ...fromOrders])].sort();
     
     select.innerHTML = `<option value="">Maker (Todos)</option>` + 
         makers.map(m => `<option value="${escapeHtml(m)}" ${m === currentVal ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
 }
 
-function renderCommissions() {
+function getFilteredCommissions() {
     let q = ($('searchCommission')?.value || '').toLowerCase();
     let dStart = $('filterStart')?.value || '';
     let dEnd = $('filterEnd')?.value || '';
     let makerFilter = $('filterMaker')?.value || '';
+    let payStatusFilter = $('filterPayStatus')?.value || '';
 
-    let valid = ordersCache.filter(o => {
+    return ordersCache.filter(o => {
         if (!o || o.status === 'Cancelado') return false;
         if (makerFilter && (o.responsible || '').trim() !== makerFilter) return false;
         if (dStart && o.startDate && o.startDate < dStart) return false;
         if (dEnd && o.startDate && o.startDate > dEnd) return false;
 
-        let queryStr = [o.client, o.product, o.osNumber, o.responsible].join(' ').toLowerCase();
+        if (payStatusFilter === 'paid' && !o.commissionPaid) return false;
+        if (payStatusFilter === 'pending' && o.commissionPaid) return false;
+
+        let queryStr = [o.client, o.product, o.osNumber, '#' + (o.osNumber || ''), o.responsible].join(' ').toLowerCase();
         return queryStr.includes(q);
     });
+}
 
-    let totalFat = valid.reduce((s, o) => s + (Number(o.total) || 0), 0);
-    let totalComissao = totalFat * 0.07;
+function renderCommissions() {
+    const valid = getFilteredCommissions();
+
+    const totalFat = valid.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const totalComissao = totalFat * 0.07;
+    const totalPendente = valid.filter(o => !o.commissionPaid).reduce((s, o) => s + ((Number(o.total) || 0) * 0.07), 0);
+    const totalPago = valid.filter(o => o.commissionPaid).reduce((s, o) => s + ((Number(o.total) || 0) * 0.07), 0);
+
+    const pendingCount = valid.filter(o => !o.commissionPaid).length;
+    const batchBtn = $('btnPayBatch');
+    if (batchBtn) {
+        batchBtn.disabled = pendingCount === 0;
+        batchBtn.style.opacity = pendingCount === 0 ? '0.55' : '1';
+        batchBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> Dar Baixa nos Pendentes (${pendingCount})`;
+    }
 
     if ($('commissionMetrics')) {
         $('commissionMetrics').innerHTML = `
-            <div class="metric"><div class="label">Faturamento Base Selecionado</div><div class="value">${money(totalFat)}</div></div>
-            <div class="metric"><div class="label" style="color:var(--green)">Total de Comissões (7%)</div><div class="value" style="color:var(--green)">${money(totalComissao)}</div></div>
+            <div class="metric">
+                <div class="label">Faturamento Base</div>
+                <div class="value" style="color:var(--blue)">${money(totalFat)}</div>
+                <div class="hint">${valid.length} pedido(s) listado(s)</div>
+            </div>
+            <div class="metric">
+                <div class="label">Comissão Total (7%)</div>
+                <div class="value">${money(totalComissao)}</div>
+                <div class="hint">Soma geral do filtro</div>
+            </div>
+            <div class="metric">
+                <div class="label" style="color:var(--yellow)">A Pagar (Pendente)</div>
+                <div class="value" style="color:var(--yellow)">${money(totalPendente)}</div>
+                <div class="hint">${pendingCount} pedido(s) aguardando acerto</div>
+            </div>
+            <div class="metric">
+                <div class="label" style="color:var(--green)">Já Pago (Quitado)</div>
+                <div class="value" style="color:var(--green)">${money(totalPago)}</div>
+                <div class="hint">Comissões já baixadas</div>
+            </div>
         `;
     }
 
@@ -181,15 +355,125 @@ function renderCommissions() {
 
     tbody.innerHTML = valid.length ? valid.map(o => {
         let com = (Number(o.total) || 0) * 0.07;
+        let dtStr = o.startDate ? new Date(o.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+        let statusBadge = o.commissionPaid
+            ? `<span class="pill paid">Pago em ${o.commissionPaidDate ? new Date(o.commissionPaidDate + 'T12:00:00').toLocaleDateString('pt-BR') : 'OK'}</span>`
+            : `<span class="pill pending">A Pagar</span>`;
+
+        let actionBtn = o.commissionPaid
+            ? `<button type="button" class="mini undo" onclick="toggleCommissionPay(['${o.id}'], false)" title="Estornar baixa"><i class="fa-solid fa-rotate-left"></i> Desfazer</button>`
+            : `<button type="button" class="mini pay" onclick="toggleCommissionPay(['${o.id}'], true)" title="Marcar comissão como paga"><i class="fa-solid fa-check"></i> Dar Baixa</button>`;
+
         return `
         <tr>
             <td><strong>#${escapeHtml(o.osNumber || '0000')}</strong><small style="color:var(--muted)">${escapeHtml(o.product)}</small></td>
+            <td>${dtStr}</td>
             <td>${escapeHtml(o.client)}</td>
             <td><span style="font-weight:700; color:var(--navy);">${escapeHtml(o.responsible || 'Rafael')}</span></td>
             <td><strong>${money(o.total)}</strong></td>
             <td><strong style="color:var(--green)">${money(com)}</strong></td>
+            <td>${statusBadge}</td>
+            <td>${actionBtn}</td>
         </tr>`;
-    }).join('') : `<tr><td colspan="5" class="empty">Nenhum pedido encontrado para os filtros selecionados.</td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="empty">Nenhum pedido encontrado para os filtros selecionados.</td></tr>`;
+}
+
+async function toggleCommissionPay(ids, markAsPaid) {
+    try {
+        const res = await fetch('/api/orders/commission-pay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids, paid: markAsPaid, date: today() })
+        });
+        if (res.ok) {
+            await loadCommissionsData();
+            toast(markAsPaid ? 'Baixa de comissão registrada no Supabase!' : 'Baixa estornada.');
+        } else {
+            alert('Erro ao atualizar comissão no servidor.');
+        }
+    } catch (err) {
+        alert('Erro de conexão com o servidor.');
+    }
+}
+
+async function payAllFilteredPending() {
+    const pendingList = getFilteredCommissions().filter(o => !o.commissionPaid);
+    if (!pendingList.length) {
+        alert('Não há comissões pendentes nos filtros atuais.');
+        return;
+    }
+    const totalVal = pendingList.reduce((s, o) => s + ((Number(o.total) || 0) * 0.07), 0);
+    const makerName = $('filterMaker')?.value || 'todos os makers listados';
+
+    if (confirm(`Confirmar pagamento de ${pendingList.length} comissão(ões) de ${makerName} no valor total de ${money(totalVal)}?`)) {
+        const ids = pendingList.map(o => o.id);
+        await toggleCommissionPay(ids, true);
+    }
+}
+
+function printCommissionReport() {
+    const list = getFilteredCommissions();
+    if (!list.length) {
+        alert('Nenhum registro encontrado para imprimir.');
+        return;
+    }
+
+    const makerVal = $('filterMaker')?.value || 'Todos os Makers';
+    const d1 = $('filterStart')?.value;
+    const d2 = $('filterEnd')?.value;
+    const st = $('filterPayStatus')?.value;
+
+    const filters = [];
+    if (d1) filters.push(`De: ${new Date(d1 + 'T12:00:00').toLocaleDateString('pt-BR')}`);
+    if (d2) filters.push(`Até: ${new Date(d2 + 'T12:00:00').toLocaleDateString('pt-BR')}`);
+    if (st === 'pending') filters.push('Somente Pendentes');
+    if (st === 'paid') filters.push('Somente Pagas');
+
+    $('cpMakerLabel').textContent = makerVal;
+    $('cpFilterLabel').textContent = filters.length ? filters.join(' | ') : 'Todo o histórico';
+    $('cpDateLabel').textContent = new Date().toLocaleString('pt-BR');
+    $('cpSignMaker').textContent = $('filterMaker')?.value ? $('filterMaker').value : 'Maker Responsável';
+
+    let sumFat = 0;
+    let sumCom = 0;
+    let sumPending = 0;
+    let sumPaid = 0;
+
+    $('cpTableRows').innerHTML = list.map(o => {
+        const val = Number(o.total) || 0;
+        const com = val * 0.07;
+        sumFat += val;
+        sumCom += com;
+        if (o.commissionPaid) sumPaid += com;
+        else sumPending += com;
+
+        const dtStr = o.startDate ? new Date(o.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+        const sitStr = o.commissionPaid
+            ? `Pago (${o.commissionPaidDate ? new Date(o.commissionPaidDate + 'T12:00:00').toLocaleDateString('pt-BR') : 'OK'})`
+            : 'A Pagar';
+
+        return `
+            <tr>
+                <td style="text-align:center; font-family:monospace; font-weight:700;">#${escapeHtml(o.osNumber || '0000')}</td>
+                <td style="text-align:center;">${dtStr}</td>
+                <td><strong>${escapeHtml(o.product)}</strong><div style="font-size:10px; color:#64748b;">Cliente: ${escapeHtml(o.client)}</div></td>
+                <td style="text-align:center;">${escapeHtml(o.responsible || 'Rafael')}</td>
+                <td style="text-align:right;">${money(val)}</td>
+                <td style="text-align:right; font-weight:700;">${money(com)}</td>
+                <td style="text-align:center; font-weight:700;">${sitStr}</td>
+            </tr>
+        `;
+    }).join('');
+
+    $('cpSumCount').textContent = list.length;
+    $('cpSumFat').textContent = money(sumFat);
+    $('cpSumPending').textContent = money(sumPending);
+    $('cpSumPaid').textContent = money(sumPaid);
+
+    $('cpFootFat').textContent = money(sumFat);
+    $('cpFootCom').textContent = money(sumCom);
+
+    window.print();
 }
 
 document.addEventListener('DOMContentLoaded', loadCommissionsData);
