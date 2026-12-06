@@ -5,6 +5,7 @@ const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_SECRET = 'odeioender3';
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -28,6 +29,10 @@ function parseJsonArraySafe(val) {
     } catch {
         return [];
     }
+}
+
+function isAdminRequest(req) {
+    return req.headers['x-admin-key'] === ADMIN_SECRET;
 }
 
 async function initDB() {
@@ -388,8 +393,12 @@ async function handleDeletePedidos(req, res) {
     }
 }
 
-// Rota para dar baixa (ou desfazer baixa) de comissão individual ou em lote
+// Rota protegida: somente Admin pode dar baixa ou estornar comissão
 app.post('/api/orders/commission-pay', async (req, res) => {
+    if (!isAdminRequest(req)) {
+        return res.status(403).json({ success: false, error: 'Acesso restrito ao Administrador.' });
+    }
+
     const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(x => parseInt(x, 10)).filter(n => !isNaN(n)) : [];
     const paid = Boolean(req.body?.paid);
     const paidDate = paid ? (String(req.body?.date || new Date().toISOString().split('T')[0])) : '';
