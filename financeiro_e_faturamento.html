@@ -124,10 +124,10 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
  <div>
   <div class="eyebrow">Controle Financeiro & Fluxo de Caixa</div>
   <h1>Financeiro da Produção</h1>
-  <div class="sub">Faturamento, contas a receber, formas de pagamento, despesas extras e fechamento mensal.</div>
+  <div class="sub">Faturamento, contas a receber, formas de pagamento, despesas na nuvem e fechamento mensal.</div>
  </div>
  <div class="actions">
-  <button type="button" class="secondary" onclick="exportExpensesBackup()" title="Salvar backup das despesas extras"><i class="fa-solid fa-download"></i> Backup Despesas</button>
+  <a href="/api/backup" class="secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-database"></i> Backup Completo</a>
   <button type="button" class="secondary" onclick="printFinanceReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Fechamento</button>
   <button type="button" class="orange-btn" onclick="openExpenseModal()">＋ Lançar Despesa</button>
  </div>
@@ -185,7 +185,7 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
       <h2>Despesas Operacionais da Loja</h2>
       <button type="button" class="mini" onclick="openExpenseModal()">＋ Nova Saída</button>
     </div>
-    <div id="expensesList"></div>
+    <div id="expensesList"><div class="empty">Carregando despesas da nuvem...</div></div>
   </div>
 </div>
 
@@ -247,7 +247,7 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
       </div>
       <div class="form-actions">
         <button type="button" class="secondary" onclick="closeExpenseModal()">Cancelar</button>
-        <button type="submit" class="primary">Salvar Despesa</button>
+        <button type="submit" class="primary">Salvar na Nuvem</button>
       </div>
     </form>
   </div>
@@ -304,7 +304,7 @@ const today = () => new Date().toISOString().slice(0,10);
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let allOrders = [];
-let expenses = JSON.parse(localStorage.getItem('3dprimus_expenses') || '[]');
+let expenses = [];
 let currentSummaryData = {};
 
 function toast(msg) {
@@ -357,40 +357,48 @@ function closeExpenseModal() {
     $('expenseModal')?.classList.add('hidden');
 }
 
-function saveExpense(e) {
+async function saveExpense(e) {
     e.preventDefault();
-    const item = {
-        id: 'exp_' + Date.now(),
+    const payload = {
         desc: $('expDesc').value.trim(),
         category: $('expCat').value,
         date: $('expDate').value || today(),
         amount: parseFloat($('expAmount').value) || 0,
         method: $('expMethod').value
     };
-    expenses.unshift(item);
-    localStorage.setItem('3dprimus_expenses', JSON.stringify(expenses));
-    closeExpenseModal();
-    calculateAndRender();
-    toast('Despesa lançada no caixa!');
-}
 
-function deleteExpense(id) {
-    if (confirm('Excluir esta despesa?')) {
-        expenses = expenses.filter(x => x.id !== id);
-        localStorage.setItem('3dprimus_expenses', JSON.stringify(expenses));
-        calculateAndRender();
-        toast('Despesa removida.');
+    try {
+        const res = await fetch('/api/expenses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+            closeExpenseModal();
+            await loadFinanceData();
+            toast('Despesa salva no Supabase!');
+        } else {
+            alert('Erro ao salvar despesa no servidor.');
+        }
+    } catch (err) {
+        alert('Erro de conexão com o servidor.');
     }
 }
 
-function exportExpensesBackup() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(expenses, null, 2));
-    const a = document.createElement('a');
-    a.href = dataStr;
-    a.download = `3DPRIMUS_DESPESAS_${today()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+async function deleteExpense(id) {
+    if (confirm('Excluir esta despesa do banco de dados?')) {
+        try {
+            const res = await fetch(`/api/expenses/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                await loadFinanceData();
+                toast('Despesa removida.');
+            } else {
+                alert('Erro ao excluir despesa.');
+            }
+        } catch (err) {
+            alert('Erro de conexão com o servidor.');
+        }
+    }
 }
 
 function sendChargeWhatsApp(phone, clientName, product, pendingVal) {
@@ -407,13 +415,22 @@ function sendChargeWhatsApp(phone, clientName, product, pendingVal) {
 
 async function loadFinanceData() {
     try {
-        let res = await fetch('/api/orders');
-        if (res.ok) {
-            const data = await res.json();
+        const [ordersRes, expensesRes] = await Promise.all([
+            fetch('/api/orders'),
+            fetch('/api/expenses')
+        ]);
+
+        if (ordersRes.ok) {
+            const data = await ordersRes.json();
             allOrders = Array.isArray(data) ? data : [];
+        }
+        if (expensesRes.ok) {
+            const expData = await expensesRes.json();
+            expenses = Array.isArray(expData) ? expData : [];
         }
     } catch (err) {
         allOrders = [];
+        expenses = [];
     }
     calculateAndRender();
 }
@@ -422,7 +439,6 @@ function calculateAndRender() {
     const dStart = $('finStart')?.value || '';
     const dEnd = $('finEnd')?.value || '';
 
-    // Filtra pedidos ativos pelo período (usando startDate)
     const validOrders = allOrders.filter(o => {
         if (!o || o.status === 'Cancelado') return false;
         if (dStart && o.startDate && o.startDate < dStart) return false;
@@ -430,7 +446,6 @@ function calculateAndRender() {
         return true;
     });
 
-    // Filtra despesas extras pelo período
     const filteredExpenses = expenses.filter(e => {
         if (dStart && e.date && e.date < dStart) return false;
         if (dEnd && e.date && e.date > dEnd) return false;
@@ -446,7 +461,6 @@ function calculateAndRender() {
     const lucroBrutoPedidos = faturamento - custoProducao - comissao;
     const lucroRealCaixa = lucroBrutoPedidos - totalDespesasExtras;
 
-    // 1. Cards Principais
     $('financeMetrics').innerHTML = `
         <div class="metric">
             <div class="label"><span class="dot" style="background:#1769aa"></span>Faturamento no Período</div>
@@ -470,7 +484,6 @@ function calculateAndRender() {
         </div>
     `;
 
-    // 2. DRE Simplificado
     $('financeSummary').innerHTML = `
         <div class="moneyline"><span>(+) Faturamento Bruto</span><strong>${money(faturamento)}</strong></div>
         <div class="moneyline"><span>• Valor Já Recebido em Caixa</span><strong style="color:var(--green)">${money(recebido)}</strong></div>
@@ -484,7 +497,6 @@ function calculateAndRender() {
         </div>
     `;
 
-    // 3. Formas de Pagamento (sobre valores já recebidos)
     const payMap = {};
     validOrders.forEach(o => {
         const paidVal = Number(o.paid) || 0;
@@ -505,7 +517,6 @@ function calculateAndRender() {
         `;
     }).join('') : '<div class="empty">Nenhum pagamento recebido registrado neste período.</div>';
 
-    // 4. Contas a Receber (Pedidos onde total > paid)
     const pendingOrders = validOrders.filter(o => ((Number(o.total) || 0) - (Number(o.paid) || 0)) > 0.01);
     $('receivableCountBadge').textContent = `${pendingOrders.length} pendente(s)`;
 
@@ -527,7 +538,6 @@ function calculateAndRender() {
         `;
     }).join('') : '<div class="empty">Todos os pedidos do período estão quitados!</div>';
 
-    // 5. Despesas Operacionais da Loja
     $('expensesList').innerHTML = filteredExpenses.length ? filteredExpenses.map(e => `
         <div class="moneyline">
             <div>
@@ -541,7 +551,6 @@ function calculateAndRender() {
         </div>
     `).join('') : '<div class="empty">Nenhuma despesa extra lançada neste período.</div>';
 
-    // 6. Resumo por Maker
     const makerMap = {};
     validOrders.forEach(o => {
         const mk = o.responsible || 'Não definido';
@@ -581,7 +590,6 @@ function calculateAndRender() {
         </div>
     ` : '<div class="empty">Sem dados de produção no período.</div>';
 
-    // 7. Pedidos com Inconsistências
     const incons = validOrders.filter(o => o.financialStatus === 'Inconsistente');
     $('inconsistentList').innerHTML = incons.length ? incons.map(o => `
         <div class="moneyline">
@@ -590,7 +598,6 @@ function calculateAndRender() {
         </div>
     `).join('') : '<div class="empty">Nenhum registro inconsistente no período. Parabéns!</div>';
 
-    // Guarda dados consolidados para impressão
     currentSummaryData = {
         dStart, dEnd, faturamento, recebido, saldoReceber, custoProducao,
         comissao, totalDespesasExtras, lucroRealCaixa, payEntries, filteredExpenses, pendingOrders
