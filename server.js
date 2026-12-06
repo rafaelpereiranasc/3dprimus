@@ -57,6 +57,11 @@ async function initDB() {
                 payment_method TEXT
             );
 
+            CREATE TABLE IF NOT EXISTS makers_v2 (
+                id SERIAL PRIMARY KEY,
+                name TEXT UNIQUE NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS printers_v4 (
                 id SERIAL PRIMARY KEY,
                 model TEXT,
@@ -82,7 +87,13 @@ async function initDB() {
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS valor NUMERIC;`);
         await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS os_number TEXT;`);
 
-        // Preenche automaticamente os_number sequencial nos pedidos antigos que ainda estão sem número
+        // Popula makers iniciais caso a tabela esteja vazia
+        const makersCount = await pool.query(`SELECT COUNT(*) FROM makers_v2`);
+        if (parseInt(makersCount.rows[0].count, 10) === 0) {
+            await pool.query(`INSERT INTO makers_v2 (name) VALUES ('Rafael'), ('Daniel') ON CONFLICT DO NOTHING`);
+        }
+
+        // Preenche automaticamente os_number sequencial nos pedidos antigos sem número
         const missingSeqRes = await pool.query(`SELECT COUNT(*) FROM pedidos_v2 WHERE os_number IS NULL OR os_number = ''`);
         if (parseInt(missingSeqRes.rows[0].count, 10) > 0) {
             const allOrdersRes = await pool.query(`SELECT id, os_number FROM pedidos_v2 ORDER BY start_date ASC, id ASC`);
@@ -135,11 +146,12 @@ app.get('/api/import-printers-now', async (req, res) => {
 // --- ROTA DE BACKUP COMPLETO DO BANCO ---
 app.get('/api/backup', async (req, res) => {
     try {
-        const [printersRes, osRes, pedidosRes, expensesRes] = await Promise.all([
+        const [printersRes, osRes, pedidosRes, expensesRes, makersRes] = await Promise.all([
             pool.query('SELECT * FROM printers_v4 ORDER BY id ASC'),
             pool.query('SELECT * FROM os_v2 ORDER BY id ASC'),
             pool.query('SELECT * FROM pedidos_v2 ORDER BY id ASC'),
-            pool.query('SELECT * FROM expenses_v2 ORDER BY id ASC')
+            pool.query('SELECT * FROM expenses_v2 ORDER BY id ASC'),
+            pool.query('SELECT * FROM makers_v2 ORDER BY id ASC')
         ]);
 
         const backupData = {
@@ -149,12 +161,14 @@ app.get('/api/backup', async (req, res) => {
                 printers: printersRes.rows.length,
                 os: osRes.rows.length,
                 pedidos: pedidosRes.rows.length,
-                expenses: expensesRes.rows.length
+                expenses: expensesRes.rows.length,
+                makers: makersRes.rows.length
             },
             printers_v4: printersRes.rows,
             os_v2: osRes.rows,
             pedidos_v2: pedidosRes.rows,
-            expenses_v2: expensesRes.rows
+            expenses_v2: expensesRes.rows,
+            makers_v2: makersRes.rows
         };
 
         res.setHeader('Content-Type', 'application/json');
@@ -163,6 +177,45 @@ app.get('/api/backup', async (req, res) => {
     } catch (err) {
         console.error('Erro ao gerar backup:', err);
         res.status(500).json({ error: 'Erro ao gerar backup do banco de dados.' });
+    }
+});
+
+// --- ROTAS DE MAKERS (makers_v2) ---
+app.get('/api/makers', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM makers_v2 ORDER BY id ASC');
+        res.json(result.rows.map(r => ({
+            id: r.id.toString(),
+            name: r.name
+        })));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar makers' });
+    }
+});
+
+app.post('/api/makers', async (req, res) => {
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ success: false, error: 'Nome obrigatório' });
+    try {
+        const result = await pool.query(
+            `INSERT INTO makers_v2 (name) VALUES ($1) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id, name`,
+            [name]
+        );
+        res.json({ success: true, id: result.rows[0].id.toString(), name: result.rows[0].name });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao cadastrar maker' });
+    }
+});
+
+app.delete('/api/makers/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM makers_v2 WHERE id = $1', [parseInt(req.params.id)]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao excluir maker' });
     }
 });
 
