@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D Primus • Financeiro & Faturamento</title>
+<script>
+// Proteção de rota: somente Admin pode acessar o Financeiro
+if (sessionStorage.getItem('primus_auth') !== 'true') {
+    window.location.replace('index.html');
+} else if (sessionStorage.getItem('primus_role') !== 'admin') {
+    window.location.replace('producao_2.html');
+}
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
@@ -116,7 +124,7 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
  <a href="calculadora_3d.html" class="nav"><span>🧮</span><b>Calculadora 3D</b></a>
  <a href="financeiro_e_faturamento.html" class="nav active"><span>＄</span><b>Financeiro</b></a>
  <a href="comissoes.html" class="nav"><span>％</span><b>Comissão (7%)</b></a>
- <div class="foot">Módulo de Produção • Nuvem<br>3D Primus 2026.</div>
+ <div class="foot">Perfil: <strong>Administrador</strong><br>3D Primus 2026.</div>
 </aside>
 
 <main class="main">
@@ -133,7 +141,6 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
  </div>
 </header>
 
-<!-- BARRA DE FILTRO POR PERÍODO -->
 <div class="filter-bar">
   <div class="filter-group">
     <span>Período:</span>
@@ -149,10 +156,8 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
   </div>
 </div>
 
-<!-- 4 CARDS PRINCIPAIS -->
 <div class="cards" id="financeMetrics"></div>
 
-<!-- BLOCO 1: RESUMO DRE + FORMAS DE PAGAMENTO -->
 <div class="grid2">
   <div class="panel">
     <div class="panel-head">
@@ -170,7 +175,6 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
   </div>
 </div>
 
-<!-- BLOCO 2: CONTAS A RECEBER + DESPESAS OPERACIONAIS DA LOJA -->
 <div class="grid2">
   <div class="panel">
     <div class="panel-head">
@@ -189,7 +193,6 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
   </div>
 </div>
 
-<!-- BLOCO 3: DESEMPENHO POR MAKER + INCONSISTÊNCIAS -->
 <div class="grid2">
   <div class="panel">
     <div class="panel-head">
@@ -208,7 +211,6 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
 </main>
 </div>
 
-<!-- MODAL LANÇAR DESPESA EXTRA -->
 <div class="modal hidden no-print" id="expenseModal">
   <div class="modal-card">
     <div class="modal-title">
@@ -253,7 +255,6 @@ table.data-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); v
   </div>
 </div>
 
-<!-- FOLHA DE IMPRESSÃO A4 (FECHAMENTO FINANCEIRO) -->
 <section id="financePrintSheet">
   <div class="fp-header">
     <div>
@@ -411,7 +412,6 @@ function sendChargeWhatsApp(phone, clientName, product, pendingVal) {
                 `💰 *Valor restante:* ${money(pendingVal)}\n\n` +
                 `Caso precise da nossa chave Pix ou comprovante, estou à disposição!`;
 
-    // Reutiliza sempre a mesma aba nomeada 'whatsapp_primus_tab' no WhatsApp Web
     const urlWeb = `https://web.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(msg)}`;
     const waWin = window.open(urlWeb, 'whatsapp_primus_tab');
     if (waWin) waWin.focus();
