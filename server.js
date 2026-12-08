@@ -450,4 +450,230 @@ async function handleGetPedidos(req, res) {
             paymentMethod: row.payment_method || 'Pix',
             notes: row.notes || '',
             commissionPaid: Boolean(row.commission_paid),
-            commissionPaid
+            commissionPaidDate: row.commission_paid_date || ''
+        })));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar pedidos' });
+    }
+}
+
+async function handlePostPedidos(req, res) {
+    const data = req.body || {};
+    try {
+        const client = String(data.client || 'Cliente');
+        const phone = String(data.phone || '');
+        const product = String(data.product || 'Produto 3D');
+        const startDate = String(data.startDate || new Date().toISOString().split('T')[0]);
+        const deadline = String(data.deadline || startDate);
+        const status = String(data.status || 'Em produção');
+        const financialStatus = String(data.financialStatus || 'Pendente');
+        const responsible = String(data.responsible || 'Rafael');
+        const total = isNaN(parseFloat(data.total)) ? 0 : parseFloat(data.total);
+        const cost = isNaN(parseFloat(data.cost)) ? 0 : parseFloat(data.cost);
+        const paid = isNaN(parseFloat(data.paid)) ? 0 : parseFloat(data.paid);
+        const paymentMethod = String(data.paymentMethod || 'Pix');
+        const notes = String(data.notes || '');
+
+        let rawOsNumber = String(data.osNumber || '').trim();
+        if (!rawOsNumber) {
+            const maxRes = await pool.query('SELECT os_number FROM pedidos_v2');
+            let maxSeq = 0;
+            maxRes.rows.forEach(r => {
+                const n = parseInt(String(r.os_number || '').replace(/\D/g, ''), 10);
+                if (!isNaN(n) && n > maxSeq && n < 5000) maxSeq = n;
+            });
+            rawOsNumber = String(maxSeq + 1).padStart(4, '0');
+        } else {
+            const parsedNum = parseInt(rawOsNumber.replace(/\D/g, ''), 10);
+            if (!isNaN(parsedNum) && parsedNum > 0) {
+                rawOsNumber = String(parsedNum).padStart(4, '0');
+            }
+        }
+
+        if (data.id && !isNaN(parseInt(data.id, 10))) {
+            await pool.query(
+                `UPDATE pedidos_v2 SET os_number=$1, client=$2, phone=$3, product=$4, start_date=$5, deadline=$6, status=$7, financial_status=$8, responsible=$9, total=$10, cost=$11, paid=$12, payment_method=$13, notes=$14 WHERE id=$15`,
+                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes, parseInt(data.id, 10)]
+            );
+            res.json({ success: true, id: data.id.toString(), osNumber: rawOsNumber });
+        } else {
+            const result = await pool.query(
+                `INSERT INTO pedidos_v2 (os_number, client, phone, product, start_date, deadline, status, financial_status, responsible, total, cost, paid, payment_method, notes, commission_paid, commission_paid_date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,FALSE,'') RETURNING id;`,
+                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes]
+            );
+            res.json({ success: true, id: result.rows[0].id.toString(), osNumber: rawOsNumber });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao salvar pedido' });
+    }
+}
+
+async function handleDeletePedidos(req, res) {
+    try {
+        await pool.query('DELETE FROM pedidos_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao excluir pedido' });
+    }
+}
+
+// Rota protegida: somente Admin pode dar baixa ou estornar comissão
+app.post('/api/orders/commission-pay', async (req, res) => {
+    if (!isAdminRequest(req)) {
+        return res.status(403).json({ success: false, error: 'Acesso restrito ao Administrador.' });
+    }
+
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(x => parseInt(x, 10)).filter(n => !isNaN(n)) : [];
+    const paid = Boolean(req.body?.paid);
+    const paidDate = paid ? (String(req.body?.date || new Date().toISOString().split('T')[0])) : '';
+
+    if (!ids.length) {
+        return res.status(400).json({ success: false, error: 'Nenhum pedido selecionado' });
+    }
+
+    try {
+        await pool.query(
+            `UPDATE pedidos_v2 SET commission_paid = $1, commission_paid_date = $2 WHERE id = ANY($3::int[])`,
+            [paid, paidDate, ids]
+        );
+        res.json({ success: true, updated: ids.length });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao atualizar status de comissão' });
+    }
+});
+
+app.get('/api/pedidos', handleGetPedidos);
+app.post('/api/pedidos', handlePostPedidos);
+app.delete('/api/pedidos/:id', handleDeletePedidos);
+
+app.get('/api/orders', handleGetPedidos);
+app.post('/api/orders', handlePostPedidos);
+app.delete('/api/orders/:id', handleDeletePedidos);
+
+// --- ROTAS DE DESPESAS OPERACIONAIS (expenses_v2) ---
+app.get('/api/expenses', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM expenses_v2 ORDER BY date DESC, id DESC');
+        res.json(result.rows.map(row => ({
+            id: row.id.toString(),
+            desc: row.description || '',
+            category: row.category || 'Outros',
+            date: row.date || '',
+            amount: row.amount || 0,
+            method: row.payment_method || 'Pix'
+        })));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar despesas' });
+    }
+});
+
+app.post('/api/expenses', async (req, res) => {
+    const data = req.body || {};
+    try {
+        const description = String(data.desc || data.description || 'Despesa');
+        const category = String(data.category || 'Outros');
+        const date = String(data.date || new Date().toISOString().split('T')[0]);
+        const amount = isNaN(parseFloat(data.amount)) ? 0 : parseFloat(data.amount);
+        const paymentMethod = String(data.method || data.paymentMethod || 'Pix');
+
+        if (data.id && !isNaN(parseInt(data.id, 10))) {
+            await pool.query(
+                `UPDATE expenses_v2 SET description=$1, category=$2, date=$3, amount=$4, payment_method=$5 WHERE id=$6`,
+                [description, category, date, amount, paymentMethod, parseInt(data.id, 10)]
+            );
+            res.json({ success: true, id: data.id.toString() });
+        } else {
+            const result = await pool.query(
+                `INSERT INTO expenses_v2 (description, category, date, amount, payment_method) VALUES ($1,$2,$3,$4,$5) RETURNING id;`,
+                [description, category, date, amount, paymentMethod]
+            );
+            res.json({ success: true, id: result.rows[0].id.toString() });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao salvar despesa' });
+    }
+});
+
+app.delete('/api/expenses/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM expenses_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao excluir despesa' });
+    }
+});
+
+// --- ROTAS DE CONTROLE DE IMPRESSORAS VENDIDAS (printers_v4) ---
+app.get('/api/printers', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM printers_v4 ORDER BY id DESC');
+        res.json(result.rows.map(row => ({
+            id: row.id.toString(),
+            model: row.model || '',
+            serial: row.serial || '',
+            supplier: row.supplier || '',
+            client: row.client || '',
+            contact: row.contact || '',
+            valor: row.valor || 0,
+            date: row.date || '',
+            initialHours: row.initial_hours || 0,
+            notes: row.notes || '',
+            history: parseJsonArraySafe(row.history_json)
+        })));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar impressoras' });
+    }
+});
+
+app.post('/api/printers', async (req, res) => {
+    const data = req.body || {};
+    try {
+        const model = String(data.model || 'Impressora 3D');
+        const serial = String(data.serial || '');
+        const supplier = String(data.supplier || '');
+        const client = String(data.client || 'Cliente');
+        const contact = String(data.contact || '');
+        const valor = isNaN(parseFloat(data.valor)) ? 0 : parseFloat(data.valor);
+        const date = String(data.date || new Date().toISOString().split('T')[0]);
+        const initialHours = isNaN(parseFloat(data.initialHours)) ? 0 : parseFloat(data.initialHours);
+        const notes = String(data.notes || '');
+        const historyJson = data.history ? JSON.stringify(data.history) : '[]';
+
+        if (data.id && !isNaN(parseInt(data.id, 10))) {
+            await pool.query(
+                `UPDATE printers_v4 SET model=$1, serial=$2, supplier=$3, client=$4, contact=$5, valor=$6, date=$7, initial_hours=$8, notes=$9, history_json=$10 WHERE id=$11`,
+                [model, serial, supplier, client, contact, valor, date, initialHours, notes, historyJson, parseInt(data.id, 10)]
+            );
+            res.json({ success: true, id: data.id.toString() });
+        } else {
+            const result = await pool.query(
+                `INSERT INTO printers_v4 (model, serial, supplier, client, contact, valor, date, initial_hours, notes, history_json) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id;`,
+                [model, serial, supplier, client, contact, valor, date, initialHours, notes, historyJson]
+            );
+            res.json({ success: true, id: result.rows[0].id.toString() });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao salvar impressora' });
+    }
+});
+
+app.delete('/api/printers/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM printers_v4 WHERE id = $1', [parseInt(req.params.id, 10)]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Erro ao excluir impressora' });
+    }
+});
+
+app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT} com PostgreSQL`));
