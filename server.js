@@ -1,3 +1,5 @@
+'use strict';
+
 const express = require('express');
 const { Pool } = require('pg');
 const path = require('path');
@@ -18,6 +20,30 @@ const SUPABASE_CONNECTION_STRING =
 const pool = new Pool({
     connectionString: SUPABASE_CONNECTION_STRING,
     ssl: { rejectUnauthorized: false }
+});
+
+// --- TRAVA ANTI-DUPLICAÇÃO NO SERVIDOR (BLOQUEIA POST IDÊNTICO EM MENOS DE 5 SEGUNDOS) ---
+const recentPostRequests = new Map();
+
+app.use((req, res, next) => {
+    if (req.method !== 'POST') return next();
+
+    const fingerprint = `${req.path}:${JSON.stringify(req.body)}`;
+    const now = Date.now();
+    const lastTime = recentPostRequests.get(fingerprint);
+
+    if (lastTime && (now - lastTime) < 5000) {
+        console.warn(`Requisição duplicada bloqueada em ${req.path}`);
+        return res.status(200).json({ success: true, duplicatedIgnored: true });
+    }
+
+    recentPostRequests.set(fingerprint, now);
+
+    for (const [key, timestamp] of recentPostRequests.entries()) {
+        if (now - timestamp > 10000) recentPostRequests.delete(key);
+    }
+
+    next();
 });
 
 function parseJsonArraySafe(val) {
@@ -88,6 +114,18 @@ async function initDB() {
                 dados JSONB NOT NULL,
                 atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+
+            CREATE TABLE IF NOT EXISTS public.caixa_entradas (
+                id SERIAL PRIMARY KEY,
+                data_lancamento TEXT NOT NULL,
+                hora_lancamento TEXT NOT NULL,
+                descricao TEXT NOT NULL,
+                categoria TEXT DEFAULT 'Venda / Serviço',
+                forma_pagamento TEXT DEFAULT 'Pix',
+                valor NUMERIC(10,2) NOT NULL DEFAULT 0,
+                observacao TEXT DEFAULT '',
+                criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
         `);
 
         await pool.query(`ALTER TABLE printers_v4 ADD COLUMN IF NOT EXISTS contact TEXT;`);
@@ -153,12 +191,13 @@ app.get('/api/import-printers-now', async (req, res) => {
 // --- ROTA DE BACKUP COMPLETO DO BANCO ---
 app.get('/api/backup', async (req, res) => {
     try {
-        const [printersRes, osRes, pedidosRes, expensesRes, makersRes] = await Promise.all([
+        const [printersRes, osRes, pedidosRes, expensesRes, makersRes, caixaRes] = await Promise.all([
             pool.query('SELECT * FROM printers_v4 ORDER BY id ASC'),
             pool.query('SELECT * FROM os_v2 ORDER BY id ASC'),
             pool.query('SELECT * FROM pedidos_v2 ORDER BY id ASC'),
             pool.query('SELECT * FROM expenses_v2 ORDER BY id ASC'),
-            pool.query('SELECT * FROM makers_v2 ORDER BY id ASC')
+            pool.query('SELECT * FROM makers_v2 ORDER BY id ASC'),
+            pool.query('SELECT * FROM public.caixa_entradas ORDER BY id ASC')
         ]);
 
         const backupData = {
@@ -169,13 +208,15 @@ app.get('/api/backup', async (req, res) => {
                 os: osRes.rows.length,
                 pedidos: pedidosRes.rows.length,
                 expenses: expensesRes.rows.length,
-                makers: makersRes.rows.length
+                makers: makersRes.rows.length,
+                caixa_entradas: caixaRes.rows.length
             },
             printers_v4: printersRes.rows,
             os_v2: osRes.rows,
             pedidos_v2: pedidosRes.rows,
             expenses_v2: expensesRes.rows,
-            makers_v2: makersRes.rows
+            makers_v2: makersRes.rows,
+            caixa_entradas: caixaRes.rows
         };
 
         res.setHeader('Content-Type', 'application/json');
@@ -184,6 +225,92 @@ app.get('/api/backup', async (req, res) => {
     } catch (err) {
         console.error('Erro ao gerar backup:', err);
         res.status(500).json({ error: 'Erro ao gerar backup do banco de dados.' });
+    }
+});
+
+// --- ROTAS DE FRENTE DE CAIXA (ENTRADAS DO DIA) ---
+app.get('/api/caixa', async (req, res) => {
+    try {
+        const dataFiltro = req.query.data || new Date().toISOString().split('T')[0];
+        const result = await pool.query(
+            `SELECT * FROM public.caixa_entradas WHERE data_lancamento = $1 ORDER BY id DESC`,
+            [dataFiltro]
+        );
+
+        const entradas = result.rows.map(row => ({
+            id: row.id.toString(),
+            dataLancamento: row.data_lancamento,
+            horaLancamento: row.hora_lancamento,
+            descricao: row.descricao,
+            categoria: row.categoria,
+            formaPagamento: row.forma_pagamento,
+            valor: Number(row.valor) || 0,
+            observacao: row.observacao || ''
+        }));
+
+        const totalDia = entradas.reduce((acc, item) => acc + item.valor, 0);
+        const porFormaPagamento = entradas.reduce((acc, item) => {
+            const chave = item.formaPagamento || 'Outros';
+            acc[chave] = (acc[chave] || 0) + item.valor;
+            return acc;
+        }, {});
+
+        res.json({
+            data: dataFiltro,
+            totalDia,
+            quantidade: entradas.length,
+            porFormaPagamento,
+            entradas
+        });
+    } catch (err) {
+        console.error('Erro ao buscar entradas do caixa:', err);
+        res.status(500).json({ error: 'Erro ao buscar entradas do caixa' });
+    }
+});
+
+app.post('/api/caixa', async (req, res) => {
+    const data = req.body || {};
+    try {
+        const agora = new Date();
+        const dataLancamento = String(data.dataLancamento || agora.toISOString().split('T')[0]);
+        const horaLancamento = String(
+            data.horaLancamento || agora.toTimeString().split(' ')[0].slice(0, 5)
+        );
+        const descricao = String(data.descricao || '').trim();
+        const categoria = String(data.categoria || 'Venda / Serviço');
+        const formaPagamento = String(data.formaPagamento || 'Pix');
+        const valor = parseFloat(data.valor);
+        const observacao = String(data.observacao || '');
+
+        if (!descricao || isNaN(valor) || valor <= 0) {
+            return res.status(400).json({
+                success: false,
+                error: 'Informe uma descrição e um valor maior que zero.'
+            });
+        }
+
+        const result = await pool.query(
+            `INSERT INTO public.caixa_entradas
+             (data_lancamento, hora_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING id`,
+            [dataLancamento, horaLancamento, descricao, categoria, formaPagamento, valor, observacao]
+        );
+
+        res.json({ success: true, id: result.rows[0].id.toString() });
+    } catch (err) {
+        console.error('Erro ao registrar entrada no caixa:', err);
+        res.status(500).json({ success: false, error: 'Erro ao registrar entrada no caixa' });
+    }
+});
+
+app.delete('/api/caixa/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM public.caixa_entradas WHERE id = $1', [parseInt(req.params.id, 10)]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Erro ao excluir entrada do caixa:', err);
+        res.status(500).json({ success: false, error: 'Erro ao excluir entrada do caixa' });
     }
 });
 
@@ -218,7 +345,7 @@ app.post('/api/makers', async (req, res) => {
 
 app.delete('/api/makers/:id', async (req, res) => {
     try {
-        await pool.query('DELETE FROM makers_v2 WHERE id = $1', [parseInt(req.params.id)]);
+        await pool.query('DELETE FROM makers_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
         res.json({ success: true });
     } catch (err) {
         console.error(err);
@@ -273,10 +400,10 @@ app.post('/api/os', async (req, res) => {
         const warrantyTerm = String(data.warrantyTerm || '');
         const chk = data.checklistTextos ? JSON.stringify(data.checklistTextos) : '[]';
 
-        if (data.id && !isNaN(parseInt(data.id))) {
+        if (data.id && !isNaN(parseInt(data.id, 10))) {
             await pool.query(
                 `UPDATE os_v2 SET os_number=$1, client=$2, phone=$3, item=$4, reported_defect=$5, date=$6, deadline=$7, status=$8, labor_cost=$9, parts_cost=$10, total=$11, paid=$12, executed_service=$13, warranty_term=$14, checklist_json=$15 WHERE id=$16`,
-                [osNumber, client, phone, item, reportedDefect, date, deadline, status, laborCost, partsCost, total, paid, executedService, warrantyTerm, chk, parseInt(data.id)]
+                [osNumber, client, phone, item, reportedDefect, date, deadline, status, laborCost, partsCost, total, paid, executedService, warrantyTerm, chk, parseInt(data.id, 10)]
             );
             res.json({ success: true, id: data.id.toString() });
         } else {
@@ -294,7 +421,7 @@ app.post('/api/os', async (req, res) => {
 
 app.delete('/api/os/:id', async (req, res) => {
     try {
-        await pool.query('DELETE FROM os_v2 WHERE id = $1', [parseInt(req.params.id)]);
+        await pool.query('DELETE FROM os_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
         res.json({ success: true });
     } catch (err) {
         console.error(err);
@@ -323,230 +450,4 @@ async function handleGetPedidos(req, res) {
             paymentMethod: row.payment_method || 'Pix',
             notes: row.notes || '',
             commissionPaid: Boolean(row.commission_paid),
-            commissionPaidDate: row.commission_paid_date || ''
-        })));
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Erro ao buscar pedidos' });
-    }
-}
-
-async function handlePostPedidos(req, res) {
-    const data = req.body || {};
-    try {
-        const client = String(data.client || 'Cliente');
-        const phone = String(data.phone || '');
-        const product = String(data.product || 'Produto 3D');
-        const startDate = String(data.startDate || new Date().toISOString().split('T')[0]);
-        const deadline = String(data.deadline || startDate);
-        const status = String(data.status || 'Em produção');
-        const financialStatus = String(data.financialStatus || 'Pendente');
-        const responsible = String(data.responsible || 'Rafael');
-        const total = isNaN(parseFloat(data.total)) ? 0 : parseFloat(data.total);
-        const cost = isNaN(parseFloat(data.cost)) ? 0 : parseFloat(data.cost);
-        const paid = isNaN(parseFloat(data.paid)) ? 0 : parseFloat(data.paid);
-        const paymentMethod = String(data.paymentMethod || 'Pix');
-        const notes = String(data.notes || '');
-
-        let rawOsNumber = String(data.osNumber || '').trim();
-        if (!rawOsNumber) {
-            const maxRes = await pool.query('SELECT os_number FROM pedidos_v2');
-            let maxSeq = 0;
-            maxRes.rows.forEach(r => {
-                const n = parseInt(String(r.os_number || '').replace(/\D/g, ''), 10);
-                if (!isNaN(n) && n > maxSeq && n < 5000) maxSeq = n;
-            });
-            rawOsNumber = String(maxSeq + 1).padStart(4, '0');
-        } else {
-            const parsedNum = parseInt(rawOsNumber.replace(/\D/g, ''), 10);
-            if (!isNaN(parsedNum) && parsedNum > 0) {
-                rawOsNumber = String(parsedNum).padStart(4, '0');
-            }
-        }
-
-        if (data.id && !isNaN(parseInt(data.id))) {
-            await pool.query(
-                `UPDATE pedidos_v2 SET os_number=$1, client=$2, phone=$3, product=$4, start_date=$5, deadline=$6, status=$7, financial_status=$8, responsible=$9, total=$10, cost=$11, paid=$12, payment_method=$13, notes=$14 WHERE id=$15`,
-                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes, parseInt(data.id)]
-            );
-            res.json({ success: true, id: data.id.toString(), osNumber: rawOsNumber });
-        } else {
-            const result = await pool.query(
-                `INSERT INTO pedidos_v2 (os_number, client, phone, product, start_date, deadline, status, financial_status, responsible, total, cost, paid, payment_method, notes, commission_paid, commission_paid_date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,FALSE,'') RETURNING id;`,
-                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes]
-            );
-            res.json({ success: true, id: result.rows[0].id.toString(), osNumber: rawOsNumber });
-        }
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao salvar pedido' });
-    }
-}
-
-async function handleDeletePedidos(req, res) {
-    try {
-        await pool.query('DELETE FROM pedidos_v2 WHERE id = $1', [parseInt(req.params.id)]);
-        res.json({ success: true });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao excluir pedido' });
-    }
-}
-
-// Rota protegida: somente Admin pode dar baixa ou estornar comissão
-app.post('/api/orders/commission-pay', async (req, res) => {
-    if (!isAdminRequest(req)) {
-        return res.status(403).json({ success: false, error: 'Acesso restrito ao Administrador.' });
-    }
-
-    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(x => parseInt(x, 10)).filter(n => !isNaN(n)) : [];
-    const paid = Boolean(req.body?.paid);
-    const paidDate = paid ? (String(req.body?.date || new Date().toISOString().split('T')[0])) : '';
-
-    if (!ids.length) {
-        return res.status(400).json({ success: false, error: 'Nenhum pedido selecionado' });
-    }
-
-    try {
-        await pool.query(
-            `UPDATE pedidos_v2 SET commission_paid = $1, commission_paid_date = $2 WHERE id = ANY($3::int[])`,
-            [paid, paidDate, ids]
-        );
-        res.json({ success: true, updated: ids.length });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao atualizar status de comissão' });
-    }
-});
-
-app.get('/api/pedidos', handleGetPedidos);
-app.post('/api/pedidos', handlePostPedidos);
-app.delete('/api/pedidos/:id', handleDeletePedidos);
-
-app.get('/api/orders', handleGetPedidos);
-app.post('/api/orders', handlePostPedidos);
-app.delete('/api/orders/:id', handleDeletePedidos);
-
-// --- ROTAS DE DESPESAS OPERACIONAIS (expenses_v2) ---
-app.get('/api/expenses', async (req, res) => {
-    try {
-        const result = await pool.query('SELECT * FROM expenses_v2 ORDER BY date DESC, id DESC');
-        res.json(result.rows.map(row => ({
-            id: row.id.toString(),
-            desc: row.description || '',
-            category: row.category || 'Outros',
-            date: row.date || '',
-            amount: row.amount || 0,
-            method: row.payment_method || 'Pix'
-        })));
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Erro ao buscar despesas' });
-    }
-});
-
-app.post('/api/expenses', async (req, res) => {
-    const data = req.body || {};
-    try {
-        const description = String(data.desc || data.description || 'Despesa');
-        const category = String(data.category || 'Outros');
-        const date = String(data.date || new Date().toISOString().split('T')[0]);
-        const amount = isNaN(parseFloat(data.amount)) ? 0 : parseFloat(data.amount);
-        const paymentMethod = String(data.method || data.paymentMethod || 'Pix');
-
-        if (data.id && !isNaN(parseInt(data.id))) {
-            await pool.query(
-                `UPDATE expenses_v2 SET description=$1, category=$2, date=$3, amount=$4, payment_method=$5 WHERE id=$6`,
-                [description, category, date, amount, paymentMethod, parseInt(data.id)]
-            );
-            res.json({ success: true, id: data.id.toString() });
-        } else {
-            const result = await pool.query(
-                `INSERT INTO expenses_v2 (description, category, date, amount, payment_method) VALUES ($1,$2,$3,$4,$5) RETURNING id;`,
-                [description, category, date, amount, paymentMethod]
-            );
-            res.json({ success: true, id: result.rows[0].id.toString() });
-        }
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao salvar despesa' });
-    }
-});
-
-app.delete('/api/expenses/:id', async (req, res) => {
-    try {
-        await pool.query('DELETE FROM expenses_v2 WHERE id = $1', [parseInt(req.params.id)]);
-        res.json({ success: true });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao excluir despesa' });
-    }
-});
-
-// --- ROTAS DE CONTROLE DE IMPRESSORAS VENDIDAS (printers_v4) ---
-app.get('/api/printers', async (req, res) => {
-    try {
-        const result = await pool.query('SELECT * FROM printers_v4 ORDER BY id DESC');
-        res.json(result.rows.map(row => ({
-            id: row.id.toString(),
-            model: row.model || '',
-            serial: row.serial || '',
-            supplier: row.supplier || '',
-            client: row.client || '',
-            contact: row.contact || '',
-            valor: row.valor || 0,
-            date: row.date || '',
-            initialHours: row.initial_hours || 0,
-            notes: row.notes || '',
-            history: parseJsonArraySafe(row.history_json)
-        })));
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Erro ao buscar impressoras' });
-    }
-});
-
-app.post('/api/printers', async (req, res) => {
-    const data = req.body || {};
-    try {
-        const model = String(data.model || 'Impressora 3D');
-        const serial = String(data.serial || '');
-        const supplier = String(data.supplier || '');
-        const client = String(data.client || 'Cliente');
-        const contact = String(data.contact || '');
-        const valor = isNaN(parseFloat(data.valor)) ? 0 : parseFloat(data.valor);
-        const date = String(data.date || new Date().toISOString().split('T')[0]);
-        const initialHours = isNaN(parseFloat(data.initialHours)) ? 0 : parseFloat(data.initialHours);
-        const notes = String(data.notes || '');
-        const historyJson = data.history ? JSON.stringify(data.history) : '[]';
-
-        if (data.id && !isNaN(parseInt(data.id))) {
-            await pool.query(
-                `UPDATE printers_v4 SET model=$1, serial=$2, supplier=$3, client=$4, contact=$5, valor=$6, date=$7, initial_hours=$8, notes=$9, history_json=$10 WHERE id=$11`,
-                [model, serial, supplier, client, contact, valor, date, initialHours, notes, historyJson, parseInt(data.id)]
-            );
-            res.json({ success: true, id: data.id.toString() });
-        } else {
-            const result = await pool.query(
-                `INSERT INTO printers_v4 (model, serial, supplier, client, contact, valor, date, initial_hours, notes, history_json) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id;`,
-                [model, serial, supplier, client, contact, valor, date, initialHours, notes, historyJson]
-            );
-            res.json({ success: true, id: result.rows[0].id.toString() });
-        }
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao salvar impressora' });
-    }
-});
-
-app.delete('/api/printers/:id', async (req, res) => {
-    try {
-        await pool.query('DELETE FROM printers_v4 WHERE id = $1', [parseInt(req.params.id)]);
-        res.json({ success: true });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, error: 'Erro ao excluir impressora' });
-    }
-});
-
-app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT} com PostgreSQL`));
+            commissionPaid
