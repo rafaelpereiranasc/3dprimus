@@ -165,7 +165,7 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 <div id="caixaModal" class="caixa-overlay hidden">
  <div class="caixa-modal">
   <div class="caixa-head">
-   <h2><i class="fa-solid fa-cash-register" style="color:var(--green);"></i> Frente de Caixa — Entradas do Dia</h2>
+   <h2><i class="fa-solid fa-cash-register" style="color:var(--green);"></i> Frente de Caixa — Fechamento & Entradas do Dia</h2>
    <button type="button" class="close-btn" onclick="fecharCaixa()"><i class="fa-solid fa-xmark"></i> Fechar</button>
   </div>
 
@@ -177,9 +177,24 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 
   <div class="resumo-grid">
    <div class="resumo-box destaque">
-    <span>Total do Dia</span>
+    <span>Total Geral do Dia</span>
     <strong id="caixaTotalDia">R$ 0,00</strong>
    </div>
+   <div class="resumo-box">
+    <span>Entrada de Serviço</span>
+    <strong id="caixaTotalEntradaSrv">R$ 0,00</strong>
+   </div>
+   <div class="resumo-box">
+    <span>Pagamento Final</span>
+    <strong id="caixaTotalFinalSrv">R$ 0,00</strong>
+   </div>
+   <div class="resumo-box">
+    <span>Venda Avulsa / Produção</span>
+    <strong id="caixaTotalAvulsa">R$ 0,00</strong>
+   </div>
+  </div>
+
+  <div class="resumo-grid" style="margin-top:-8px;">
    <div class="resumo-box">
     <span>Pix</span>
     <strong id="caixaTotalPix">R$ 0,00</strong>
@@ -192,18 +207,17 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 
   <form id="formCaixa" class="caixa-form" onsubmit="salvarEntradaCaixa(event)">
    <div class="full">
-    <label for="caixaDescricao">Descrição da entrada *</label>
-    <input type="text" id="caixaDescricao" placeholder="Ex.: Rolo PLA Preto, Impressão 3D, Entrada OS..." required>
+    <label for="caixaPedidoSelect">Vincular a Pedido de Produção (opcional)</label>
+    <select id="caixaPedidoSelect" onchange="aplicarPedidoSelecionado()">
+     <option value="">— Venda avulsa / Sem vínculo com pedido —</option>
+    </select>
    </div>
    <div>
-    <label for="caixaCategoria">Categoria</label>
-    <select id="caixaCategoria">
-     <option value="Filamento / Suprimentos">Filamento / Suprimentos</option>
-     <option value="Impressão 3D / Pedido">Impressão 3D / Pedido</option>
-     <option value="Manutenção / OS">Manutenção / OS</option>
-     <option value="Venda de Impressora">Venda de Impressora</option>
-     <option value="Curso / Treinamento">Curso / Treinamento</option>
-     <option value="Outros">Outros</option>
+    <label for="caixaTipoLancamento">Tipo de lançamento *</label>
+    <select id="caixaTipoLancamento" required>
+     <option value="Entrada de Serviço / Pedido">Entrada de Serviço / Pedido</option>
+     <option value="Pagamento Final do Serviço / Pedido">Pagamento Final do Serviço / Pedido</option>
+     <option value="Venda Avulsa / Produção">Venda Avulsa / Produção</option>
     </select>
    </div>
    <div>
@@ -215,17 +229,32 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
      <option value="Cartão de Débito">Cartão de Débito</option>
     </select>
    </div>
-   <div>
-    <label for="caixaValor">Valor (R$) *</label>
-    <input type="number" id="caixaValor" step="0.01" min="0.01" placeholder="0,00" required>
+   <div class="full">
+    <label for="caixaDescricao">Descrição da entrada *</label>
+    <input type="text" id="caixaDescricao" placeholder="Ex.: Pedido #0012 - Cliente - Entrada ou Pagamento final" required>
    </div>
    <div>
+    <label for="caixaCategoria">Categoria</label>
+    <select id="caixaCategoria">
+     <option value="Impressão 3D / Pedido">Impressão 3D / Pedido</option>
+     <option value="Filamento / Suprimentos">Filamento / Suprimentos</option>
+     <option value="Manutenção / OS">Manutenção / OS</option>
+     <option value="Venda de Impressora">Venda de Impressora</option>
+     <option value="Curso / Treinamento">Curso / Treinamento</option>
+     <option value="Outros">Outros</option>
+    </select>
+   </div>
+   <div>
+    <label for="caixaValor">Valor recebido hoje (R$) *</label>
+    <input type="number" id="caixaValor" step="0.01" min="0.01" placeholder="0,00" required>
+   </div>
+   <div class="full">
     <label for="caixaObservacao">Observação</label>
-    <input type="text" id="caixaObservacao" placeholder="Opcional (ex.: cliente, nº OS)">
+    <input type="text" id="caixaObservacao" placeholder="Opcional (ex.: saldo restante do pedido, detalhes da produção)">
    </div>
    <div class="full">
     <button type="submit" id="btnSalvarCaixa" class="btn-salvar">
-     <i class="fa-solid fa-plus-circle"></i> Registrar Entrada
+     <i class="fa-solid fa-plus-circle"></i> Registrar Entrada no Caixa
     </button>
    </div>
   </form>
@@ -235,6 +264,9 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 </div>
 
 <script>
+let pedidosCache = [];
+let enviandoCaixa = false;
+
 function aplicarPerfilUI() {
     const auth = sessionStorage.getItem('primus_auth');
     const role = sessionStorage.getItem('primus_role');
@@ -305,13 +337,62 @@ function formatarMoeda(valor) {
     return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-function abrirCaixa() {
+async function carregarPedidosParaCaixa() {
+    const select = document.getElementById('caixaPedidoSelect');
+    if (!select) return;
+    try {
+        const res = await fetch('/api/pedidos');
+        if (!res.ok) return;
+        const lista = await res.json();
+        pedidosCache = Array.isArray(lista) ? lista : [];
+
+        select.innerHTML = '<option value="">— Venda avulsa / Sem vínculo com pedido —</option>' +
+            pedidosCache.map(p => {
+                const total = Number(p.total) || 0;
+                const paid = Number(p.paid) || 0;
+                const restante = Math.max(0, total - paid);
+                const label = `#${p.osNumber || p.id} • ${p.client || 'Cliente'} • ${p.product || 'Pedido 3D'} (Resta: ${formatarMoeda(restante)})`;
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(label)}</option>`;
+            }).join('');
+    } catch (err) {
+        console.error('Erro ao carregar pedidos para o caixa:', err);
+    }
+}
+
+function aplicarPedidoSelecionado() {
+    const pedidoId = document.getElementById('caixaPedidoSelect').value;
+    if (!pedidoId) return;
+
+    const pedido = pedidosCache.find(p => String(p.id) === String(pedidoId));
+    if (!pedido) return;
+
+    const total = Number(pedido.total) || 0;
+    const paid = Number(pedido.paid) || 0;
+    const restante = Math.max(0, total - paid);
+    const osTag = pedido.osNumber ? `#${pedido.osNumber}` : `ID ${pedido.id}`;
+
+    const tipoSelect = document.getElementById('caixaTipoLancamento');
+    if (paid <= 0) {
+        tipoSelect.value = 'Entrada de Serviço / Pedido';
+    } else {
+        tipoSelect.value = 'Pagamento Final do Serviço / Pedido';
+    }
+
+    document.getElementById('caixaDescricao').value =
+        `${tipoSelect.value} — ${osTag} (${pedido.client || 'Cliente'} - ${pedido.product || 'Produção 3D'})`;
+
+    if (restante > 0 && !document.getElementById('caixaValor').value) {
+        document.getElementById('caixaValor').value = restante.toFixed(2);
+    }
+}
+
+async function abrirCaixa() {
     if (sessionStorage.getItem('primus_auth') !== 'true') {
         aplicarPerfilUI();
         return;
     }
     document.getElementById('caixaModal').classList.remove('hidden');
-    carregarCaixa();
+    await Promise.all([carregarPedidosParaCaixa(), carregarCaixa()]);
 }
 
 function fecharCaixa() {
@@ -329,11 +410,21 @@ async function carregarCaixa() {
 
         const totalDia = Number(dados.totalDia) || 0;
         const porForma = dados.porFormaPagamento || {};
+        const porTipo = dados.porTipo || {};
+
         const totalPix = Number(porForma['Pix']) || 0;
         const totalOutros = totalDia - totalPix;
+
+        const totalEntradaSrv = Number(porTipo['Entrada de Serviço / Pedido']) || 0;
+        const totalFinalSrv = Number(porTipo['Pagamento Final do Serviço / Pedido']) || 0;
+        const totalAvulsa = Number(porTipo['Venda Avulsa / Produção']) || 0;
+
         const entradas = Array.isArray(dados.entradas) ? dados.entradas : [];
 
         document.getElementById('caixaTotalDia').textContent = formatarMoeda(totalDia);
+        document.getElementById('caixaTotalEntradaSrv').textContent = formatarMoeda(totalEntradaSrv);
+        document.getElementById('caixaTotalFinalSrv').textContent = formatarMoeda(totalFinalSrv);
+        document.getElementById('caixaTotalAvulsa').textContent = formatarMoeda(totalAvulsa);
         document.getElementById('caixaTotalPix').textContent = formatarMoeda(totalPix);
         document.getElementById('caixaTotalOutros').textContent = formatarMoeda(totalOutros);
         document.getElementById('caixaResumoQtd').textContent =
@@ -344,27 +435,28 @@ async function carregarCaixa() {
             return;
         }
 
-        listaEl.innerHTML = entradas.map(item => `
-            <div class="item-caixa">
-                <div class="item-info">
-                    <strong>${escapeHtml(item.descricao)}</strong>
-                    <small>${escapeHtml(item.horaLancamento || '')} • ${escapeHtml(item.categoria)} • ${escapeHtml(item.formaPagamento)}${item.observacao ? ' • ' + escapeHtml(item.observacao) : ''}</small>
+        listaEl.innerHTML = entradas.map(item => {
+            const refPedido = item.pedidoOs ? `Pedido #${item.pedidoOs}` : 'Sem pedido vinculado';
+            return `
+                <div class="item-caixa">
+                    <div class="item-info">
+                        <strong>${escapeHtml(item.descricao)}</strong>
+                        <small>${escapeHtml(item.horaLancamento || '')} • <strong>${escapeHtml(item.tipoLancamento || 'Venda Avulsa / Produção')}</strong> • ${escapeHtml(refPedido)} • ${escapeHtml(item.formaPagamento)}${item.observacao ? ' • ' + escapeHtml(item.observacao) : ''}</small>
+                    </div>
+                    <div class="item-acoes">
+                        <span class="item-valor">${formatarMoeda(item.valor)}</span>
+                        <button type="button" class="btn-del" onclick="excluirEntradaCaixa('${item.id}')" title="Excluir">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="item-acoes">
-                    <span class="item-valor">${formatarMoeda(item.valor)}</span>
-                    <button type="button" class="btn-del" onclick="excluirEntradaCaixa('${item.id}')" title="Excluir">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     } catch (err) {
         console.error(err);
         listaEl.innerHTML = '<div class="caixa-status" style="color:var(--red);">Erro ao carregar entradas do caixa.</div>';
     }
 }
-
-let enviandoCaixa = false;
 
 async function salvarEntradaCaixa(e) {
     e.preventDefault();
@@ -372,6 +464,10 @@ async function salvarEntradaCaixa(e) {
 
     const btn = document.getElementById('btnSalvarCaixa');
     const dataLancamento = document.getElementById('caixaDataFiltro').value || new Date().toISOString().split('T')[0];
+    const pedidoId = document.getElementById('caixaPedidoSelect').value || '';
+    const pedidoObj = pedidosCache.find(p => String(p.id) === String(pedidoId));
+    const pedidoOs = pedidoObj ? String(pedidoObj.osNumber || pedidoObj.id) : '';
+    const tipoLancamento = document.getElementById('caixaTipoLancamento').value;
     const descricao = document.getElementById('caixaDescricao').value.trim();
     const categoria = document.getElementById('caixaCategoria').value;
     const formaPagamento = document.getElementById('caixaPagamento').value;
@@ -391,6 +487,9 @@ async function salvarEntradaCaixa(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 dataLancamento,
+                pedidoId,
+                pedidoOs,
+                tipoLancamento,
                 descricao,
                 categoria,
                 formaPagamento,
@@ -405,6 +504,7 @@ async function salvarEntradaCaixa(e) {
             return;
         }
 
+        document.getElementById('caixaPedidoSelect').value = '';
         document.getElementById('caixaDescricao').value = '';
         document.getElementById('caixaValor').value = '';
         document.getElementById('caixaObservacao').value = '';
