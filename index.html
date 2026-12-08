@@ -20,7 +20,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: var(--bg); color: var(--ink); display: grid; place-items: center; min-height: 100vh; padding: 20px; }
-.container { width: min(460px, 100%); }
+.container { width: min(520px, 100%); }
 .header { text-align: center; margin-bottom: 24px; }
 .logo { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #2583cf, var(--orange)); display: grid; place-items: center; font-weight: 900; color: white; font-size: 22px; margin: 0 auto 15px; box-shadow: 0 8px 20px rgba(23,105,170,0.2); }
 h1 { margin: 0 0 6px; font-size: 24px; color: var(--navy); }
@@ -32,7 +32,7 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 .logout-btn { background: #fff0f1; color: var(--red); border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
 .logout-btn:hover { background: var(--red); color: white; }
 .grid { display: flex; flex-direction: column; gap: 14px; }
-.card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; text-decoration: none; color: var(--ink); box-shadow: 0 4px 16px rgba(24,52,76,0.04); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; align-items: center; gap: 16px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; text-decoration: none; color: var(--ink); box-shadow: 0 4px 16px rgba(24,52,76,0.04); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; align-items: center; gap: 16px; cursor: pointer; text-align: left; width: 100%; font-family: inherit; }
 .card:hover { transform: translateY(-2px); border-color: var(--blue); box-shadow: 0 8px 24px rgba(23,105,170,0.12); }
 .card-icon { width: 46px; height: 46px; border-radius: 12px; background: #e7f2ff; color: var(--blue); display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
 .card h2 { margin: 0 0 2px; font-size: 16px; color: var(--navy); }
@@ -48,7 +48,41 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
 .login-card button { width: 100%; background: var(--blue); color: white; padding: 12px; border: 0; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
 .login-card button:hover { background: #125182; }
 .error-msg { color: var(--red); font-size: 12.5px; margin-top: 10px; display: none; }
+
+/* MODAL FRENTE DE CAIXA */
+.caixa-overlay { position: fixed; inset: 0; background: rgba(16,36,58,0.65); display: grid; place-items: center; z-index: 9000; padding: 16px; overflow-y: auto; }
+.caixa-modal { background: white; border: 1px solid var(--line); border-radius: 20px; width: min(640px, 100%); max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(16,36,58,0.25); }
+.caixa-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.caixa-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
+.close-btn { background: #f3f6fa; color: var(--navy); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+.close-btn:hover { background: #e3e9ef; }
+.caixa-filtros { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.caixa-filtros input[type="date"] { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; color: var(--ink); }
+.resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.resumo-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.resumo-box span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+.resumo-box strong { font-size: 16px; color: var(--navy); }
+.resumo-box.destaque strong { color: var(--green); font-size: 18px; }
+.caixa-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f9fbfd; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+.caixa-form .full { grid-column: 1 / -1; }
+.caixa-form label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.caixa-form input, .caixa-form select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; background: white; color: var(--ink); }
+.btn-salvar { background: var(--green); color: white; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
+.btn-salvar:hover:not(:disabled) { background: #116b49; }
+.btn-salvar:disabled { opacity: 0.6; cursor: not-allowed; }
+.lista-caixa { display: flex; flex-direction: column; gap: 8px; }
+.item-caixa { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; background: white; }
+.item-info strong { display: block; font-size: 14px; color: var(--navy); }
+.item-info small { color: var(--muted); font-size: 12px; }
+.item-acoes { display: flex; align-items: center; gap: 10px; }
+.item-valor { font-weight: 800; color: var(--green); font-size: 14px; white-space: nowrap; }
+.btn-del { background: #fff0f1; color: var(--red); border: 0; border-radius: 8px; padding: 6px 9px; cursor: pointer; font-size: 12px; font-weight: 700; }
+.btn-del:hover { background: var(--red); color: white; }
+.caixa-status { font-size: 12.5px; margin-bottom: 10px; color: var(--muted); }
 .hidden { display: none !important; }
+@media (max-width: 520px) {
+  .caixa-form { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -107,14 +141,96 @@ p { color: var(--muted); font-size: 14px; margin: 0; }
    </div>
   </a>
 
-  <!-- 4. Financeiro (Somente Admin) -->
+  <!-- 4. Frente de Caixa (Entradas do Dia) -->
+  <button type="button" class="card" onclick="abrirCaixa()">
+   <div class="card-icon" style="background:#ecfdf5; color:#16845b;"><i class="fa-solid fa-cash-register"></i></div>
+   <div>
+    <h2>4. Frente de Caixa</h2>
+    <p>Lançamento rápido de entradas do dia, Pix, dinheiro e cartão.</p>
+   </div>
+  </button>
+
+  <!-- 5. Financeiro (Somente Admin) -->
   <a href="financeiro_e_faturamento.html" id="cardFinanceiro" class="card hidden">
    <div class="card-icon" style="background:#fff7ed; color:#f28b27;"><i class="fa-solid fa-sack-dollar"></i></div>
    <div>
-    <h2>4. Financeiro & Faturamento</h2>
+    <h2>5. Financeiro & Faturamento</h2>
     <p>Fluxo de caixa, despesas da loja, cobranças e DRE.</p>
    </div>
   </a>
+ </div>
+</div>
+
+<!-- MODAL FRENTE DE CAIXA -->
+<div id="caixaModal" class="caixa-overlay hidden">
+ <div class="caixa-modal">
+  <div class="caixa-head">
+   <h2><i class="fa-solid fa-cash-register" style="color:var(--green);"></i> Frente de Caixa — Entradas do Dia</h2>
+   <button type="button" class="close-btn" onclick="fecharCaixa()"><i class="fa-solid fa-xmark"></i> Fechar</button>
+  </div>
+
+  <div class="caixa-filtros">
+   <label for="caixaDataFiltro" style="font-size:13px; font-weight:700; color:var(--navy);">Data:</label>
+   <input type="date" id="caixaDataFiltro" onchange="carregarCaixa()">
+   <span id="caixaResumoQtd" class="caixa-status">0 lançamentos</span>
+  </div>
+
+  <div class="resumo-grid">
+   <div class="resumo-box destaque">
+    <span>Total do Dia</span>
+    <strong id="caixaTotalDia">R$ 0,00</strong>
+   </div>
+   <div class="resumo-box">
+    <span>Pix</span>
+    <strong id="caixaTotalPix">R$ 0,00</strong>
+   </div>
+   <div class="resumo-box">
+    <span>Dinheiro / Cartão</span>
+    <strong id="caixaTotalOutros">R$ 0,00</strong>
+   </div>
+  </div>
+
+  <form id="formCaixa" class="caixa-form" onsubmit="salvarEntradaCaixa(event)">
+   <div class="full">
+    <label for="caixaDescricao">Descrição da entrada *</label>
+    <input type="text" id="caixaDescricao" placeholder="Ex.: Rolo PLA Preto, Impressão 3D, Entrada OS..." required>
+   </div>
+   <div>
+    <label for="caixaCategoria">Categoria</label>
+    <select id="caixaCategoria">
+     <option value="Filamento / Suprimentos">Filamento / Suprimentos</option>
+     <option value="Impressão 3D / Pedido">Impressão 3D / Pedido</option>
+     <option value="Manutenção / OS">Manutenção / OS</option>
+     <option value="Venda de Impressora">Venda de Impressora</option>
+     <option value="Curso / Treinamento">Curso / Treinamento</option>
+     <option value="Outros">Outros</option>
+    </select>
+   </div>
+   <div>
+    <label for="caixaPagamento">Forma de pagamento</label>
+    <select id="caixaPagamento">
+     <option value="Pix">Pix</option>
+     <option value="Dinheiro">Dinheiro</option>
+     <option value="Cartão de Crédito">Cartão de Crédito</option>
+     <option value="Cartão de Débito">Cartão de Débito</option>
+    </select>
+   </div>
+   <div>
+    <label for="caixaValor">Valor (R$) *</label>
+    <input type="number" id="caixaValor" step="0.01" min="0.01" placeholder="0,00" required>
+   </div>
+   <div>
+    <label for="caixaObservacao">Observação</label>
+    <input type="text" id="caixaObservacao" placeholder="Opcional (ex.: cliente, nº OS)">
+   </div>
+   <div class="full">
+    <button type="submit" id="btnSalvarCaixa" class="btn-salvar">
+     <i class="fa-solid fa-plus-circle"></i> Registrar Entrada
+    </button>
+   </div>
+  </form>
+
+  <div id="listaCaixa" class="lista-caixa"></div>
  </div>
 </div>
 
@@ -146,7 +262,12 @@ function aplicarPerfilUI() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', aplicarPerfilUI);
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarPerfilUI();
+    const hoje = new Date().toISOString().split('T')[0];
+    const filtroEl = document.getElementById('caixaDataFiltro');
+    if (filtroEl) filtroEl.value = hoje;
+});
 
 function validarSenha(e) {
     e.preventDefault();
@@ -178,6 +299,143 @@ function sairSistema() {
     sessionStorage.removeItem('primus_admin_key');
     document.getElementById('senhaInput').value = '';
     aplicarPerfilUI();
+}
+
+function formatarMoeda(valor) {
+    return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function abrirCaixa() {
+    document.getElementById('caixaModal').classList.remove('hidden');
+    carregarCaixa();
+}
+
+function fecharCaixa() {
+    document.getElementById('caixaModal').classList.add('hidden');
+}
+
+async function carregarCaixa() {
+    const dataFiltro = document.getElementById('caixaDataFiltro').value || new Date().toISOString().split('T')[0];
+    const listaEl = document.getElementById('listaCaixa');
+    listaEl.innerHTML = '<div class="caixa-status">Carregando entradas...</div>';
+
+    try {
+        const res = await fetch(`/api/caixa?data=${encodeURIComponent(dataFiltro)}`);
+        const dados = await res.json();
+
+        const totalDia = Number(dados.totalDia) || 0;
+        const porForma = dados.porFormaPagamento || {};
+        const totalPix = Number(porForma['Pix']) || 0;
+        const totalOutros = totalDia - totalPix;
+        const entradas = Array.isArray(dados.entradas) ? dados.entradas : [];
+
+        document.getElementById('caixaTotalDia').textContent = formatarMoeda(totalDia);
+        document.getElementById('caixaTotalPix').textContent = formatarMoeda(totalPix);
+        document.getElementById('caixaTotalOutros').textContent = formatarMoeda(totalOutros);
+        document.getElementById('caixaResumoQtd').textContent =
+            `${entradas.length} ${entradas.length === 1 ? 'lançamento' : 'lançamentos'}`;
+
+        if (!entradas.length) {
+            listaEl.innerHTML = '<div class="caixa-status">Nenhuma entrada registrada nesta data.</div>';
+            return;
+        }
+
+        listaEl.innerHTML = entradas.map(item => `
+            <div class="item-caixa">
+                <div class="item-info">
+                    <strong>${escapeHtml(item.descricao)}</strong>
+                    <small>${escapeHtml(item.horaLancamento || '')} • ${escapeHtml(item.categoria)} • ${escapeHtml(item.formaPagamento)}${item.observacao ? ' • ' + escapeHtml(item.observacao) : ''}</small>
+                </div>
+                <div class="item-acoes">
+                    <span class="item-valor">${formatarMoeda(item.valor)}</span>
+                    <button type="button" class="btn-del" onclick="excluirEntradaCaixa('${item.id}')" title="Excluir">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        console.error(err);
+        listaEl.innerHTML = '<div class="caixa-status" style="color:var(--red);">Erro ao carregar entradas do caixa.</div>';
+    }
+}
+
+let enviandoCaixa = false;
+
+async function salvarEntradaCaixa(e) {
+    e.preventDefault();
+    if (enviandoCaixa) return;
+
+    const btn = document.getElementById('btnSalvarCaixa');
+    const dataLancamento = document.getElementById('caixaDataFiltro').value || new Date().toISOString().split('T')[0];
+    const descricao = document.getElementById('caixaDescricao').value.trim();
+    const categoria = document.getElementById('caixaCategoria').value;
+    const formaPagamento = document.getElementById('caixaPagamento').value;
+    const valor = parseFloat(document.getElementById('caixaValor').value);
+    const observacao = document.getElementById('caixaObservacao').value.trim();
+
+    if (!descricao || isNaN(valor) || valor <= 0) return;
+
+    enviandoCaixa = true;
+    const textoOriginal = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = 'Salvando...';
+
+    try {
+        const res = await fetch('/api/caixa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                dataLancamento,
+                descricao,
+                categoria,
+                formaPagamento,
+                valor,
+                observacao
+            })
+        });
+
+        const retorno = await res.json();
+        if (!res.ok || retorno.success === false) {
+            alert(retorno.error || 'Não foi possível salvar a entrada.');
+            return;
+        }
+
+        document.getElementById('caixaDescricao').value = '';
+        document.getElementById('caixaValor').value = '';
+        document.getElementById('caixaObservacao').value = '';
+        document.getElementById('caixaDescricao').focus();
+
+        await carregarCaixa();
+    } catch (err) {
+        console.error(err);
+        alert('Erro de conexão ao salvar entrada no caixa.');
+    } finally {
+        enviandoCaixa = false;
+        btn.disabled = false;
+        btn.innerHTML = textoOriginal;
+    }
+}
+
+async function excluirEntradaCaixa(id) {
+    if (!confirm('Deseja excluir esta entrada do caixa?')) return;
+    try {
+        const res = await fetch(`/api/caixa/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (res.ok) {
+            await carregarCaixa();
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Erro ao excluir entrada.');
+    }
+}
+
+function escapeHtml(texto) {
+    return String(texto || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 </script>
 </body>
