@@ -119,6 +119,9 @@ async function initDB() {
                 id SERIAL PRIMARY KEY,
                 data_lancamento TEXT NOT NULL,
                 hora_lancamento TEXT NOT NULL,
+                pedido_id TEXT DEFAULT '',
+                pedido_os TEXT DEFAULT '',
+                tipo_lancamento TEXT DEFAULT 'Venda Avulsa / Produção',
                 descricao TEXT NOT NULL,
                 categoria TEXT DEFAULT 'Venda / Serviço',
                 forma_pagamento TEXT DEFAULT 'Pix',
@@ -133,6 +136,9 @@ async function initDB() {
         await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS os_number TEXT;`);
         await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS commission_paid BOOLEAN DEFAULT FALSE;`);
         await pool.query(`ALTER TABLE pedidos_v2 ADD COLUMN IF NOT EXISTS commission_paid_date TEXT;`);
+        await pool.query(`ALTER TABLE public.caixa_entradas ADD COLUMN IF NOT EXISTS pedido_id TEXT DEFAULT '';`);
+        await pool.query(`ALTER TABLE public.caixa_entradas ADD COLUMN IF NOT EXISTS pedido_os TEXT DEFAULT '';`);
+        await pool.query(`ALTER TABLE public.caixa_entradas ADD COLUMN IF NOT EXISTS tipo_lancamento TEXT DEFAULT 'Venda Avulsa / Produção';`);
 
         const makersCount = await pool.query(`SELECT COUNT(*) FROM makers_v2`);
         if (parseInt(makersCount.rows[0].count, 10) === 0) {
@@ -241,6 +247,9 @@ app.get('/api/caixa', async (req, res) => {
             id: row.id.toString(),
             dataLancamento: row.data_lancamento,
             horaLancamento: row.hora_lancamento,
+            pedidoId: row.pedido_id || '',
+            pedidoOs: row.pedido_os || '',
+            tipoLancamento: row.tipo_lancamento || 'Venda Avulsa / Produção',
             descricao: row.descricao,
             categoria: row.categoria,
             formaPagamento: row.forma_pagamento,
@@ -249,8 +258,15 @@ app.get('/api/caixa', async (req, res) => {
         }));
 
         const totalDia = entradas.reduce((acc, item) => acc + item.valor, 0);
+
         const porFormaPagamento = entradas.reduce((acc, item) => {
             const chave = item.formaPagamento || 'Outros';
+            acc[chave] = (acc[chave] || 0) + item.valor;
+            return acc;
+        }, {});
+
+        const porTipo = entradas.reduce((acc, item) => {
+            const chave = item.tipoLancamento || 'Venda Avulsa / Produção';
             acc[chave] = (acc[chave] || 0) + item.valor;
             return acc;
         }, {});
@@ -260,6 +276,7 @@ app.get('/api/caixa', async (req, res) => {
             totalDia,
             quantidade: entradas.length,
             porFormaPagamento,
+            porTipo,
             entradas
         });
     } catch (err) {
@@ -276,8 +293,11 @@ app.post('/api/caixa', async (req, res) => {
         const horaLancamento = String(
             data.horaLancamento || agora.toTimeString().split(' ')[0].slice(0, 5)
         );
+        const pedidoId = String(data.pedidoId || '');
+        const pedidoOs = String(data.pedidoOs || '').trim();
+        const tipoLancamento = String(data.tipoLancamento || 'Venda Avulsa / Produção').trim();
         const descricao = String(data.descricao || '').trim();
-        const categoria = String(data.categoria || 'Venda / Serviço');
+        const categoria = String(data.categoria || 'Impressão 3D / Pedido');
         const formaPagamento = String(data.formaPagamento || 'Pix');
         const valor = parseFloat(data.valor);
         const observacao = String(data.observacao || '');
@@ -291,10 +311,21 @@ app.post('/api/caixa', async (req, res) => {
 
         const result = await pool.query(
             `INSERT INTO public.caixa_entradas
-             (data_lancamento, hora_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             (data_lancamento, hora_lancamento, pedido_id, pedido_os, tipo_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
              RETURNING id`,
-            [dataLancamento, horaLancamento, descricao, categoria, formaPagamento, valor, observacao]
+            [
+                dataLancamento,
+                horaLancamento,
+                pedidoId,
+                pedidoOs,
+                tipoLancamento,
+                descricao,
+                categoria,
+                formaPagamento,
+                valor,
+                observacao
+            ]
         );
 
         res.json({ success: true, id: result.rows[0].id.toString() });
