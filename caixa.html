@@ -26,7 +26,7 @@ if (sessionStorage.getItem('primus_auth') !== 'true') {
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: var(--bg); color: var(--ink); }
-button, input, select, textarea { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 650; }
 .app { display: flex; min-height: 100vh; }
 .sidebar { width: 240px; background: var(--navy); color: #fff; padding: 24px 15px; display: flex; flex-direction: column; gap: 7px; z-index: 10; position: relative; }
@@ -49,36 +49,33 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 20px; box-shadow: 0 4px 16px rgba(24,52,76,0.04); margin-bottom: 20px; }
 .filtros { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .filtros label { font-size: 13px; font-weight: 700; color: var(--navy); }
-input, select, textarea { border: 1px solid #d8e1e9; border-radius: 9px; padding: 10px 12px; background: white; color: var(--ink); min-width: 0; }
-input:focus, select:focus, textarea:focus { outline: 2px solid #b8d9f4; border-color: var(--blue); }
-.resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+input, select { border: 1px solid #d8e1e9; border-radius: 9px; padding: 10px 12px; background: white; color: var(--ink); min-width: 0; }
+input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue); }
+.filtros input[type="text"] { flex: 1; min-width: 210px; }
+.resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .resumo-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .resumo-box span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 .resumo-box strong { font-size: 17px; color: var(--navy); }
-.resumo-box.destaque strong { color: var(--green); font-size: 19px; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: #526373; }
-.field.full { grid-column: 1 / -1; }
-.field input, .field select { width: 100%; font-weight: 400; font-size: 13.5px; }
-.btn-salvar { background: var(--green); color: #fff; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 14px; width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
-.btn-salvar:hover:not(:disabled) { background: #116b49; }
-.btn-salvar:disabled { opacity: 0.6; cursor: not-allowed; }
-.lista { display: flex; flex-direction: column; gap: 9px; }
-.item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+.resumo-box.destaque strong { color: var(--green); font-size: 20px; }
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; background: #fff; flex-wrap: wrap; }
+.item-esq { display: flex; align-items: flex-start; gap: 12px; min-width: 240px; flex: 1; }
+.order-num { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; color: var(--orange); font-size: 13px; background: #fff7ed; border: 1px solid #ffedd5; padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
 .item strong { display: block; font-size: 14px; color: var(--navy); margin-bottom: 3px; }
-.item small { color: var(--muted); font-size: 12px; }
-.item-dir { display: flex; align-items: center; gap: 10px; }
-.valor { font-weight: 800; color: var(--green); font-size: 14.5px; white-space: nowrap; }
-.btn-del { background: #fff0f1; color: var(--red); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
-.btn-del:hover { background: var(--red); color: #fff; }
+.item small { color: var(--muted); font-size: 12px; display: block; line-height: 1.45; }
+.badge-tipo { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-right: 6px; }
+.badge-entrada { background: #fff4d9; color: #b77908; }
+.badge-total { background: #e1f5eb; color: var(--green); }
+.item-dir { text-align: right; }
+.valor { font-weight: 800; color: var(--green); font-size: 15.5px; white-space: nowrap; display: block; }
+.saldo-info { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
 .status-msg { font-size: 13px; color: var(--muted); }
-.toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 .hidden { display: none !important; }
 @media (max-width: 720px) {
   .app { flex-direction: column; }
   .sidebar { width: 100%; padding: 16px; }
   .sidebar .foot { display: none; }
-  .form-grid { grid-template-columns: 1fr; }
+  .item-dir { width: 100%; text-align: left; border-top: 1px solid var(--line); padding-top: 8px; }
 }
 </style>
 </head>
@@ -92,44 +89,47 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #b8d9f4; border-c
  <a href="calculadora_3d.html" class="nav"><span>🧮</span><b>Calculadora 3D</b></a>
  <a href="financeiro_e_faturamento.html" id="navFinanceiro" class="nav"><span>＄</span><b>Financeiro</b></a>
  <a href="comissoes.html" class="nav"><span>％</span><b>Comissão (7%)</b></a>
- <div class="foot" id="sidebarFoot">Frente de Caixa • Nuvem<br>3D Primus 2026.</div>
+ <div class="foot" id="sidebarFoot">Caixa da Produção • Nuvem<br>3D Primus 2026.</div>
 </aside>
 
 <main class="main">
 <header class="top">
  <div>
-  <div class="eyebrow">Fechamento & Entradas do Dia</div>
+  <div class="eyebrow">Entradas dos Pedidos de Produção</div>
   <h1>Caixa da Produção</h1>
-  <div class="sub">Vincule entradas ou pagamentos finais aos pedidos e confira os totais ao final do dia.</div>
+  <div class="sub">Leitura automática de todos os valores recebidos nos pedidos cadastrados em Produção.</div>
  </div>
  <div class="actions">
-  <a href="producao_2.html" class="secondary"><i class="fa-solid fa-boxes-stacked"></i> Voltar para Pedidos</a>
+  <button type="button" class="secondary" onclick="carregarPedidosCaixa()"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+  <a href="producao_2.html" class="secondary"><i class="fa-solid fa-boxes-stacked"></i> Ir para Pedidos</a>
  </div>
 </header>
 
 <div class="panel">
  <div class="filtros">
-  <label for="caixaDataFiltro">Data do caixa:</label>
-  <input type="date" id="caixaDataFiltro" onchange="carregarCaixa()">
-  <span id="caixaResumoQtd" class="status-msg">0 lançamentos</span>
+  <label for="filtroData">Data:</label>
+  <input type="date" id="filtroData" onchange="renderizarCaixa()">
+  <button type="button" class="secondary" onclick="limparFiltroData()">Ver Todos os Pedidos</button>
+  <input type="text" id="filtroBusca" placeholder="Buscar por código (#0001), cliente, produto ou pagamento..." oninput="renderizarCaixa()">
+  <span id="caixaResumoQtd" class="status-msg">0 pedidos com entrada</span>
  </div>
 
  <div class="resumo-grid">
   <div class="resumo-box destaque">
-   <span>Total Geral do Dia</span>
-   <strong id="caixaTotalDia">R$ 0,00</strong>
+   <span>Total Recebido no Período</span>
+   <strong id="caixaTotalRecebido">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Entrada de Serviço</span>
-   <strong id="caixaTotalEntradaSrv">R$ 0,00</strong>
+   <span>Entradas Parciais</span>
+   <strong id="caixaTotalParcial">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Pagamento Final</span>
-   <strong id="caixaTotalFinalSrv">R$ 0,00</strong>
+   <span>Pagamentos Totais (Quitados)</span>
+   <strong id="caixaTotalQuitado">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Venda Avulsa / Produção</span>
-   <strong id="caixaTotalAvulsa">R$ 0,00</strong>
+   <span>Saldo Ainda a Receber</span>
+   <strong id="caixaSaldoRestante" style="color:var(--orange);">R$ 0,00</strong>
   </div>
  </div>
 
@@ -139,82 +139,31 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #b8d9f4; border-c
    <strong id="caixaTotalPix">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Dinheiro / Cartão</span>
+   <span>Dinheiro</span>
+   <strong id="caixaTotalDinheiro">R$ 0,00</strong>
+  </div>
+  <div class="resumo-box">
+   <span>Cartão</span>
+   <strong id="caixaTotalCartao">R$ 0,00</strong>
+  </div>
+  <div class="resumo-box">
+   <span>Transferência / Outro</span>
    <strong id="caixaTotalOutros">R$ 0,00</strong>
   </div>
  </div>
 </div>
 
 <div class="panel">
- <form id="formCaixa" class="form-grid" onsubmit="salvarEntradaCaixa(event)">
-  <label class="field full">Pedido de Produção vinculado (opcional)
-   <select id="caixaPedidoSelect" onchange="aplicarPedidoSelecionado()">
-    <option value="">— Venda avulsa / Sem vínculo com pedido —</option>
-   </select>
-  </label>
-
-  <label class="field">Tipo de lançamento *
-   <select id="caixaTipoLancamento" required onchange="atualizarDescricaoComTipo()">
-    <option value="Entrada de Serviço / Pedido">Entrada de Serviço / Pedido</option>
-    <option value="Pagamento Final do Serviço / Pedido">Pagamento Final do Serviço / Pedido</option>
-    <option value="Venda Avulsa / Produção">Venda Avulsa / Produção</option>
-   </select>
-  </label>
-
-  <label class="field">Forma de pagamento
-   <select id="caixaPagamento">
-    <option value="Pix">Pix</option>
-    <option value="Dinheiro">Dinheiro</option>
-    <option value="Cartão de Crédito">Cartão de Crédito</option>
-    <option value="Cartão de Débito">Cartão de Débito</option>
-   </select>
-  </label>
-
-  <label class="field full">Descrição da entrada *
-   <input type="text" id="caixaDescricao" placeholder="Ex.: Pedido #0012 - Cliente - Entrada ou Pagamento final" required>
-  </label>
-
-  <label class="field">Categoria
-   <select id="caixaCategoria">
-    <option value="Impressão 3D / Pedido">Impressão 3D / Pedido</option>
-    <option value="Filamento / Suprimentos">Filamento / Suprimentos</option>
-    <option value="Manutenção / OS">Manutenção / OS</option>
-    <option value="Venda de Impressora">Venda de Impressora</option>
-    <option value="Curso / Treinamento">Curso / Treinamento</option>
-    <option value="Outros">Outros</option>
-   </select>
-  </label>
-
-  <label class="field">Valor recebido hoje (R$) *
-   <input type="number" id="caixaValor" step="0.01" min="0.01" placeholder="0,00" required>
-  </label>
-
-  <label class="field full">Observação
-   <input type="text" id="caixaObservacao" placeholder="Opcional (ex.: sinal de 50%, saldo restante, produção avulsa)">
-  </label>
-
-  <div class="full">
-   <button type="submit" id="btnSalvarCaixa" class="btn-salvar">
-    <i class="fa-solid fa-plus-circle"></i> Registrar Entrada no Caixa
-   </button>
-  </div>
- </form>
-</div>
-
-<div class="panel">
  <div id="listaCaixa" class="lista">
-  <div class="status-msg">Carregando entradas...</div>
+  <div class="status-msg">Carregando entradas dos pedidos...</div>
  </div>
 </div>
 </main>
 </div>
 
-<div id="toast" class="toast hidden"></div>
-
 <script>
 const isAdmin = sessionStorage.getItem('primus_role') === 'admin';
-let pedidosCache = [];
-let enviandoCaixa = false;
+let pedidosLista = [];
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(n) || 0);
@@ -231,207 +180,162 @@ function applyRoleMenu() {
     }
 }
 
-function toast(msg) {
-    const t = $('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 2600);
+function formatSeqNumber(num) {
+    const parsed = parseInt(String(num || '').replace(/\D/g, ''), 10);
+    if (isNaN(parsed) || parsed <= 0) return '0001';
+    return String(parsed).padStart(4, '0');
 }
 
-async function carregarPedidosParaCaixa() {
-    const select = $('caixaPedidoSelect');
-    if (!select) return;
+async function carregarPedidosCaixa() {
+    const listaEl = $('listaCaixa');
+    listaEl.innerHTML = '<div class="status-msg">Carregando entradas dos pedidos...</div>';
+
     try {
         const res = await fetch('/api/pedidos');
-        if (!res.ok) return;
-        const lista = await res.json();
-        pedidosCache = Array.isArray(lista) ? lista : [];
-
-        select.innerHTML = '<option value="">— Venda avulsa / Sem vínculo com pedido —</option>' +
-            pedidosCache.map(p => {
-                const total = Number(p.total) || 0;
-                const paid = Number(p.paid) || 0;
-                const restante = Math.max(0, total - paid);
-                const label = `#${p.osNumber || p.id} • ${p.client || 'Cliente'} • ${p.product || 'Pedido 3D'} (Resta: ${money(restante)})`;
-                return `<option value="${escapeHtml(p.id)}">${escapeHtml(label)}</option>`;
-            }).join('');
-    } catch (err) {
-        console.error('Erro ao carregar pedidos para o caixa:', err);
-    }
-}
-
-function montarDescricaoPedido(pedido, tipoLancamento) {
-    const osTag = pedido.osNumber ? `#${pedido.osNumber}` : `ID ${pedido.id}`;
-    return `${tipoLancamento} — ${osTag} (${pedido.client || 'Cliente'} - ${pedido.product || 'Produção 3D'})`;
-}
-
-function aplicarPedidoSelecionado() {
-    const pedidoId = $('caixaPedidoSelect').value;
-    if (!pedidoId) return;
-
-    const pedido = pedidosCache.find(p => String(p.id) === String(pedidoId));
-    if (!pedido) return;
-
-    const total = Number(pedido.total) || 0;
-    const paid = Number(pedido.paid) || 0;
-    const restante = Math.max(0, total - paid);
-
-    const tipoSelect = $('caixaTipoLancamento');
-    tipoSelect.value = paid <= 0
-        ? 'Entrada de Serviço / Pedido'
-        : 'Pagamento Final do Serviço / Pedido';
-
-    $('caixaDescricao').value = montarDescricaoPedido(pedido, tipoSelect.value);
-
-    if (restante > 0 && !$('caixaValor').value) {
-        $('caixaValor').value = restante.toFixed(2);
-    }
-}
-
-function atualizarDescricaoComTipo() {
-    const pedidoId = $('caixaPedidoSelect').value;
-    if (!pedidoId) return;
-    const pedido = pedidosCache.find(p => String(p.id) === String(pedidoId));
-    if (!pedido) return;
-    $('caixaDescricao').value = montarDescricaoPedido(pedido, $('caixaTipoLancamento').value);
-}
-
-async function carregarCaixa() {
-    const dataFiltro = $('caixaDataFiltro').value || new Date().toISOString().split('T')[0];
-    const listaEl = $('listaCaixa');
-    listaEl.innerHTML = '<div class="status-msg">Carregando entradas...</div>';
-
-    try {
-        const res = await fetch(`/api/caixa?data=${encodeURIComponent(dataFiltro)}`);
+        if (!res.ok) throw new Error('Falha ao buscar pedidos');
         const dados = await res.json();
+        pedidosLista = Array.isArray(dados) ? dados : [];
+        renderizarCaixa();
+    } catch (err) {
+        console.error(err);
+        listaEl.innerHTML = '<div class="status-msg" style="color:var(--red);">Erro ao carregar os pedidos da produção.</div>';
+    }
+}
 
-        const totalDia = Number(dados.totalDia) || 0;
-        const porForma = dados.porFormaPagamento || {};
-        const porTipo = dados.porTipo || {};
-        const totalPix = Number(porForma['Pix']) || 0;
-        const totalOutros = totalDia - totalPix;
-        const entradas = Array.isArray(dados.entradas) ? dados.entradas : [];
+function limparFiltroData() {
+    $('filtroData').value = '';
+    renderizarCaixa();
+}
 
-        $('caixaTotalDia').textContent = money(totalDia);
-        $('caixaTotalEntradaSrv').textContent = money(porTipo['Entrada de Serviço / Pedido'] || 0);
-        $('caixaTotalFinalSrv').textContent = money(porTipo['Pagamento Final do Serviço / Pedido'] || 0);
-        $('caixaTotalAvulsa').textContent = money(porTipo['Venda Avulsa / Produção'] || 0);
-        $('caixaTotalPix').textContent = money(totalPix);
-        $('caixaTotalOutros').textContent = money(totalOutros);
-        $('caixaResumoQtd').textContent =
-            `${entradas.length} ${entradas.length === 1 ? 'lançamento' : 'lançamentos'}`;
+function renderizarCaixa() {
+    const dataFiltro = $('filtroData').value || '';
+    const busca = String($('filtroBusca').value || '').trim().toLowerCase();
+    const buscaDigitos = busca.replace(/\D/g, '');
+    const listaEl = $('listaCaixa');
 
-        if (!entradas.length) {
-            listaEl.innerHTML = '<div class="status-msg">Nenhuma entrada registrada nesta data.</div>';
-            return;
+    // Filtra apenas pedidos que possuem valor recebido (paid > 0)
+    const entradas = pedidosLista.filter(p => {
+        const pago = Number(p.paid) || 0;
+        if (pago <= 0) return false;
+
+        if (dataFiltro && p.startDate !== dataFiltro) return false;
+
+        if (busca) {
+            const seq = formatSeqNumber(p.osNumber);
+            const seqSemZero = String(parseInt(seq, 10) || '');
+            const texto = `#${seq} ${seq} ${p.client || ''} ${p.product || ''} ${p.paymentMethod || ''} ${p.status || ''}`.toLowerCase();
+            const bateTexto = texto.includes(busca);
+            const bateCodigo = buscaDigitos && (seq.includes(buscaDigitos) || seqSemZero === buscaDigitos);
+            if (!bateTexto && !bateCodigo) return false;
         }
 
-        listaEl.innerHTML = entradas.map(item => {
-            const refPedido = item.pedidoOs ? `Pedido #${item.pedidoOs}` : 'Sem pedido vinculado';
-            return `
-                <div class="item">
+        return true;
+    });
+
+    // Ordena do código mais recente para o mais antigo
+    entradas.sort((a, b) => {
+        const na = parseInt(String(a.osNumber || '0').replace(/\D/g, ''), 10) || 0;
+        const nb = parseInt(String(b.osNumber || '0').replace(/\D/g, ''), 10) || 0;
+        return nb - na;
+    });
+
+    let totalRecebido = 0;
+    let totalParcial = 0;
+    let totalQuitado = 0;
+    let saldoRestante = 0;
+
+    let totalPix = 0;
+    let totalDinheiro = 0;
+    let totalCartao = 0;
+    let totalOutros = 0;
+
+    entradas.forEach(p => {
+        const total = Number(p.total) || 0;
+        const pago = Number(p.paid) || 0;
+        const resta = Math.max(0, total - pago);
+        const forma = String(p.paymentMethod || 'Pix').trim();
+
+        totalRecebido += pago;
+        saldoRestante += resta;
+
+        if (total > 0 && pago >= total) {
+            totalQuitado += pago;
+        } else {
+            totalParcial += pago;
+        }
+
+        if (forma === 'Pix') {
+            totalPix += pago;
+        } else if (forma === 'Dinheiro') {
+            totalDinheiro += pago;
+        } else if (forma.toLowerCase().includes('cart')) {
+            totalCartao += pago;
+        } else {
+            totalOutros += pago;
+        }
+    });
+
+    $('caixaTotalRecebido').textContent = money(totalRecebido);
+    $('caixaTotalParcial').textContent = money(totalParcial);
+    $('caixaTotalQuitado').textContent = money(totalQuitado);
+    $('caixaSaldoRestante').textContent = money(saldoRestante);
+
+    $('caixaTotalPix').textContent = money(totalPix);
+    $('caixaTotalDinheiro').textContent = money(totalDinheiro);
+    $('caixaTotalCartao').textContent = money(totalCartao);
+    $('caixaTotalOutros').textContent = money(totalOutros);
+
+    $('caixaResumoQtd').textContent =
+        `${entradas.length} ${entradas.length === 1 ? 'pedido com entrada' : 'pedidos com entrada'}`;
+
+    if (!entradas.length) {
+        listaEl.innerHTML = dataFiltro
+            ? '<div class="status-msg">Nenhum pedido com valor recebido nesta data. Clique em <strong>Ver Todos os Pedidos</strong> ou altere a data.</div>'
+            : '<div class="status-msg">Nenhum pedido com valor recebido encontrado.</div>';
+        return;
+    }
+
+    listaEl.innerHTML = entradas.map(p => {
+        const seq = formatSeqNumber(p.osNumber);
+        const total = Number(p.total) || 0;
+        const pago = Number(p.paid) || 0;
+        const resta = Math.max(0, total - pago);
+        const isQuitado = total > 0 && pago >= total;
+        const dataBr = p.startDate ? new Date(p.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+
+        const badge = isQuitado
+            ? '<span class="badge-tipo badge-total">Pagamento Total</span>'
+            : '<span class="badge-tipo badge-entrada">Entrada Parcial</span>';
+
+        const saldoTexto = resta > 0.01
+            ? `Total: ${money(total)} • Resta: ${money(resta)}`
+            : `Total: ${money(total)} • Quitado`;
+
+        return `
+            <div class="item">
+                <div class="item-esq">
+                    <span class="order-num">#${seq}</span>
                     <div>
-                        <strong>${escapeHtml(item.descricao)}</strong>
-                        <small>${escapeHtml(item.horaLancamento || '')} • <strong>${escapeHtml(item.tipoLancamento || 'Venda Avulsa / Produção')}</strong> • ${escapeHtml(refPedido)} • ${escapeHtml(item.formaPagamento)}${item.observacao ? ' • ' + escapeHtml(item.observacao) : ''}</small>
-                    </div>
-                    <div class="item-dir">
-                        <span class="valor">${money(item.valor)}</span>
-                        <button type="button" class="btn-del" onclick="excluirEntradaCaixa('${escapeHtml(item.id)}')" title="Excluir">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        <strong>${escapeHtml(p.product || 'Produto 3D')} — ${escapeHtml(p.client || 'Cliente')}</strong>
+                        <small>
+                            ${badge}
+                            <strong>${escapeHtml(p.paymentMethod || 'Pix')}</strong> • Data do pedido: ${dataBr} • Status: ${escapeHtml(p.status || 'Em produção')}${p.responsible ? ' • Maker: ' + escapeHtml(p.responsible) : ''}
+                        </small>
                     </div>
                 </div>
-            `;
-        }).join('');
-    } catch (err) {
-        console.error(err);
-        listaEl.innerHTML = '<div class="status-msg" style="color:var(--red);">Erro ao carregar entradas do caixa.</div>';
-    }
-}
-
-async function salvarEntradaCaixa(e) {
-    e.preventDefault();
-    if (enviandoCaixa) return;
-
-    const btn = $('btnSalvarCaixa');
-    const dataLancamento = $('caixaDataFiltro').value || new Date().toISOString().split('T')[0];
-    const pedidoId = $('caixaPedidoSelect').value || '';
-    const pedidoObj = pedidosCache.find(p => String(p.id) === String(pedidoId));
-    const pedidoOs = pedidoObj ? String(pedidoObj.osNumber || pedidoObj.id) : '';
-    const tipoLancamento = $('caixaTipoLancamento').value;
-    const descricao = $('caixaDescricao').value.trim();
-    const categoria = $('caixaCategoria').value;
-    const formaPagamento = $('caixaPagamento').value;
-    const valor = parseFloat($('caixaValor').value);
-    const observacao = $('caixaObservacao').value.trim();
-
-    if (!descricao || isNaN(valor) || valor <= 0) return;
-
-    enviandoCaixa = true;
-    const textoOriginal = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'Salvando...';
-
-    try {
-        const res = await fetch('/api/caixa', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                dataLancamento,
-                pedidoId,
-                pedidoOs,
-                tipoLancamento,
-                descricao,
-                categoria,
-                formaPagamento,
-                valor,
-                observacao
-            })
-        });
-
-        const retorno = await res.json();
-        if (!res.ok || retorno.success === false) {
-            alert(retorno.error || 'Não foi possível salvar a entrada.');
-            return;
-        }
-
-        $('caixaPedidoSelect').value = '';
-        $('caixaDescricao').value = '';
-        $('caixaValor').value = '';
-        $('caixaObservacao').value = '';
-        $('caixaDescricao').focus();
-
-        toast('Entrada registrada no caixa!');
-        await carregarCaixa();
-    } catch (err) {
-        console.error(err);
-        alert('Erro de conexão ao salvar entrada no caixa.');
-    } finally {
-        enviandoCaixa = false;
-        btn.disabled = false;
-        btn.innerHTML = textoOriginal;
-    }
-}
-
-async function excluirEntradaCaixa(id) {
-    if (!confirm('Deseja excluir esta entrada do caixa?')) return;
-    try {
-        const res = await fetch(`/api/caixa/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        if (res.ok) {
-            toast('Entrada removida do caixa.');
-            await carregarCaixa();
-        }
-    } catch (err) {
-        console.error(err);
-        alert('Erro ao excluir entrada.');
-    }
+                <div class="item-dir">
+                    <span class="valor">+ ${money(pago)}</span>
+                    <span class="saldo-info">${saldoTexto}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     applyRoleMenu();
-    $('caixaDataFiltro').value = new Date().toISOString().split('T')[0];
-    await Promise.all([carregarPedidosParaCaixa(), carregarCaixa()]);
+    $('filtroData').value = new Date().toISOString().split('T')[0];
+    await carregarPedidosCaixa();
 });
 </script>
 </body>
