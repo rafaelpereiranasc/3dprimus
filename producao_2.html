@@ -43,9 +43,11 @@ button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; fo
 .eyebrow { color: var(--green); font-weight: 750; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
 .top h1 { margin: 5px 0; font-size: clamp(23px, 3vw, 30px); }
 .sub { color: var(--muted); font-size: 14px; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .primary { background: var(--blue); color: #fff; }
 .secondary { background: #e7eff7; color: var(--navy); }
+.caixa-btn { background: var(--green); color: #fff; text-decoration: none; border-radius: 10px; padding: 10px 14px; font-weight: 650; display: inline-flex; align-items: center; gap: 7px; }
+.caixa-btn:hover { background: #116b49; }
 .danger { background: #fff0f1; color: var(--red); }
 .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 0; overflow: hidden; box-shadow: 0 4px 16px rgba(24,52,76,0.04); margin-bottom: 20px; }
 .toolbar { padding: 14px; display: flex; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); align-items: center; }
@@ -164,6 +166,7 @@ td small { color: var(--muted); }
  <div class="brand"><div class="logo">3D</div><div><strong>3D PRIMUS</strong><small>Produção & Custos</small></div></div>
  <a href="index.html" class="nav"><span>⌂</span><b>Menu Principal</b></a>
  <a href="producao_2.html" class="nav active"><span>📦</span><b>Pedidos</b></a>
+ <a href="caixa.html" class="nav"><span>🧾</span><b>Caixa</b></a>
  <a href="calculadora_3d.html" class="nav"><span>🧮</span><b>Calculadora 3D</b></a>
  <a href="financeiro_e_faturamento.html" id="navFinanceiro" class="nav"><span>＄</span><b>Financeiro</b></a>
  <a href="comissoes.html" class="nav"><span>％</span><b>Comissão (7%)</b></a>
@@ -178,6 +181,7 @@ td small { color: var(--muted); }
   <div class="sub">Acompanhe produções, prazos e andamento dos pedidos da loja.</div>
  </div>
  <div class="actions">
+  <a href="caixa.html" class="caixa-btn"><i class="fa-solid fa-cash-register"></i> Caixa</a>
   <button type="button" class="secondary" onclick="openMakersModal()"><i class="fa-solid fa-user-gear"></i> Makers</button>
   <button type="button" class="secondary" onclick="printCleanReport()"><i class="fa-solid fa-file-lines"></i> Imprimir Relatório</button>
   <button type="button" class="primary" onclick="openOrderModal()">＋ Novo Pedido</button>
