@@ -57,6 +57,12 @@ input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue
 .resumo-box span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 .resumo-box strong { font-size: 17px; color: var(--navy); }
 .resumo-box.destaque strong { color: var(--green); font-size: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: #526373; }
+.field.full { grid-column: 1 / -1; }
+.field input, .field select { width: 100%; font-weight: 400; font-size: 13.5px; }
+.btn-salvar { background: var(--green); color: #fff; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 14px; width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+.btn-salvar:hover:not(:disabled) { background: #116b49; }
 .lista { display: flex; flex-direction: column; gap: 10px; }
 .item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; background: #fff; flex-wrap: wrap; }
 .item-esq { display: flex; align-items: flex-start; gap: 12px; min-width: 240px; flex: 1; }
@@ -66,16 +72,18 @@ input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue
 .badge-tipo { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-right: 6px; }
 .badge-entrada { background: #fff4d9; color: #b77908; }
 .badge-total { background: #e1f5eb; color: var(--green); }
-.item-dir { text-align: right; }
-.valor { font-weight: 800; color: var(--green); font-size: 15.5px; white-space: nowrap; display: block; }
-.saldo-info { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+.item-dir { display: flex; align-items: center; gap: 10px; }
+.valor { font-weight: 800; color: var(--green); font-size: 15.5px; white-space: nowrap; }
+.btn-del { background: #fff0f1; color: var(--red); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
+.btn-del:hover { background: var(--red); color: #fff; }
 .status-msg { font-size: 13px; color: var(--muted); }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: white; padding: 12px 18px; border-radius: 10px; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
 .hidden { display: none !important; }
 @media (max-width: 720px) {
   .app { flex-direction: column; }
   .sidebar { width: 100%; padding: 16px; }
   .sidebar .foot { display: none; }
-  .item-dir { width: 100%; text-align: left; border-top: 1px solid var(--line); padding-top: 8px; }
+  .form-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -95,28 +103,27 @@ input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue
 <main class="main">
 <header class="top">
  <div>
-  <div class="eyebrow">Entradas dos Pedidos de Produção</div>
+  <div class="eyebrow">Fechamento pela Data de Pagamento</div>
   <h1>Caixa da Produção</h1>
-  <div class="sub">Leitura automática de todos os valores recebidos nos pedidos cadastrados em Produção.</div>
+  <div class="sub">Entradas lançadas nos pedidos de produção contabilizadas na data do pagamento.</div>
  </div>
  <div class="actions">
-  <button type="button" class="secondary" onclick="carregarPedidosCaixa()"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+  <button type="button" class="secondary" onclick="carregarCaixa()"><i class="fa-solid fa-rotate"></i> Atualizar</button>
   <a href="producao_2.html" class="secondary"><i class="fa-solid fa-boxes-stacked"></i> Ir para Pedidos</a>
  </div>
 </header>
 
 <div class="panel">
  <div class="filtros">
-  <label for="filtroData">Data:</label>
-  <input type="date" id="filtroData" onchange="renderizarCaixa()">
-  <button type="button" class="secondary" onclick="limparFiltroData()">Ver Todos os Pedidos</button>
-  <input type="text" id="filtroBusca" placeholder="Buscar por código (#0001), cliente, produto ou pagamento..." oninput="renderizarCaixa()">
-  <span id="caixaResumoQtd" class="status-msg">0 pedidos com entrada</span>
+  <label for="filtroData">Data do pagamento:</label>
+  <input type="date" id="filtroData" onchange="carregarCaixa()">
+  <input type="text" id="filtroBusca" placeholder="Buscar por código (#0001), cliente, produto ou pagamento..." oninput="renderizarLista()">
+  <span id="caixaResumoQtd" class="status-msg">0 lançamentos na data</span>
  </div>
 
  <div class="resumo-grid">
   <div class="resumo-box destaque">
-   <span>Total Recebido no Período</span>
+   <span>Total Recebido na Data</span>
    <strong id="caixaTotalRecebido">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
@@ -124,12 +131,12 @@ input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue
    <strong id="caixaTotalParcial">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Pagamentos Totais (Quitados)</span>
+   <span>Pagamentos Finais / Totais</span>
    <strong id="caixaTotalQuitado">R$ 0,00</strong>
   </div>
   <div class="resumo-box">
-   <span>Saldo Ainda a Receber</span>
-   <strong id="caixaSaldoRestante" style="color:var(--orange);">R$ 0,00</strong>
+   <span>Outros / Avulsos</span>
+   <strong id="caixaTotalAvulso">R$ 0,00</strong>
   </div>
  </div>
 
@@ -154,16 +161,69 @@ input:focus, select:focus { outline: 2px solid #b8d9f4; border-color: var(--blue
 </div>
 
 <div class="panel">
+ <form id="formPagamento" class="form-grid" onsubmit="registrarPagamento(event)">
+  <div class="field full">
+   <label for="buscaPedido">Buscar código do pedido / cliente / produto</label>
+   <input type="text" id="buscaPedido" placeholder="Digite o código (ex.: 12 ou #0012), cliente ou produto..." oninput="filtrarPedidosSelect()">
+   <label for="selectPedido" style="margin-top:6px;">Pedido vinculado</label>
+   <select id="selectPedido" onchange="preencherDadosPedido()">
+    <option value="">— Selecione um pedido —</option>
+   </select>
+  </div>
+
+  <label class="field">Data do pagamento *
+   <input type="date" id="dataPagamento" required>
+  </label>
+
+  <label class="field">Tipo do lançamento *
+   <select id="tipoPagamento" onchange="atualizarDescricao()">
+    <option value="Entrada de Serviço / Pedido">Entrada de Serviço / Pedido</option>
+    <option value="Pagamento Final do Serviço / Pedido">Pagamento Final do Serviço / Pedido</option>
+    <option value="Venda Avulsa / Produção">Venda Avulsa / Produção</option>
+   </select>
+  </label>
+
+  <label class="field">Forma de pagamento *
+   <select id="formaPagamento">
+    <option value="Pix">Pix</option>
+    <option value="Dinheiro">Dinheiro</option>
+    <option value="Cartão">Cartão</option>
+    <option value="Cartão de Crédito">Cartão de Crédito</option>
+    <option value="Cartão de Débito">Cartão de Débito</option>
+    <option value="Transferência">Transferência</option>
+   </select>
+  </label>
+
+  <label class="field">Valor recebido nesta data (R$) *
+   <input type="number" id="valorPagamento" step="0.01" min="0.01" placeholder="0,00" required>
+  </label>
+
+  <label class="field full">Descrição *
+   <input type="text" id="descricaoPagamento" required placeholder="Ex.: Pagamento Final do Serviço / Pedido — #0001">
+  </label>
+
+  <div class="full">
+   <button type="submit" id="btnSalvarPagamento" class="btn-salvar">
+    <i class="fa-solid fa-check"></i> Registrar Pagamento na Data
+   </button>
+  </div>
+ </form>
+</div>
+
+<div class="panel">
  <div id="listaCaixa" class="lista">
-  <div class="status-msg">Carregando entradas dos pedidos...</div>
+  <div class="status-msg">Carregando lançamentos...</div>
  </div>
 </div>
 </main>
 </div>
 
+<div id="toast" class="toast hidden"></div>
+
 <script>
 const isAdmin = sessionStorage.getItem('primus_role') === 'admin';
-let pedidosLista = [];
+let entradasDia = [];
+let pedidosCache = [];
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(n) || 0);
@@ -180,162 +240,267 @@ function applyRoleMenu() {
     }
 }
 
+function toast(msg) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
 function formatSeqNumber(num) {
     const parsed = parseInt(String(num || '').replace(/\D/g, ''), 10);
     if (isNaN(parsed) || parsed <= 0) return '0001';
     return String(parsed).padStart(4, '0');
 }
 
-async function carregarPedidosCaixa() {
-    const listaEl = $('listaCaixa');
-    listaEl.innerHTML = '<div class="status-msg">Carregando entradas dos pedidos...</div>';
+function rotuloPedido(p) {
+    const seq = formatSeqNumber(p.osNumber || p.id);
+    const total = Number(p.total) || 0;
+    const paid = Number(p.paid) || 0;
+    const resta = Math.max(0, total - paid);
+    return `#${seq} • ${p.client || 'Cliente'} • ${p.product || 'Pedido 3D'} (Resta: ${money(resta)})`;
+}
 
-    try {
-        const res = await fetch('/api/pedidos');
-        if (!res.ok) throw new Error('Falha ao buscar pedidos');
-        const dados = await res.json();
-        pedidosLista = Array.isArray(dados) ? dados : [];
-        renderizarCaixa();
-    } catch (err) {
-        console.error(err);
-        listaEl.innerHTML = '<div class="status-msg" style="color:var(--red);">Erro ao carregar os pedidos da produção.</div>';
+function filtrarPedidosSelect() {
+    const sel = $('selectPedido');
+    if (!sel) return;
+    const termo = String($('buscaPedido').value || '').trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, '');
+    const atual = sel.value;
+
+    const filtrados = pedidosCache.filter(p => {
+        if (!termo) return true;
+        const seq = formatSeqNumber(p.osNumber || p.id);
+        const seqNum = String(parseInt(seq, 10) || '');
+        const txt = `#${seq} ${seq} ${p.client || ''} ${p.product || ''}`.toLowerCase();
+        return txt.includes(termo) || (digitos && (seq.includes(digitos) || seqNum === digitos));
+    });
+
+    sel.innerHTML = '<option value="">— Selecione um pedido —</option>' +
+        filtrados.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(rotuloPedido(p))}</option>`).join('');
+
+    if (atual && filtrados.some(p => String(p.id) === String(atual))) {
+        sel.value = atual;
+    } else if (termo && filtrados.length === 1) {
+        sel.value = String(filtrados[0].id);
+        preencherDadosPedido();
     }
 }
 
-function limparFiltroData() {
-    $('filtroData').value = '';
-    renderizarCaixa();
+async function carregarPedidos() {
+    try {
+        const res = await fetch('/api/pedidos');
+        if (!res.ok) return;
+        const data = await res.json();
+        pedidosCache = Array.isArray(data) ? data : [];
+        filtrarPedidosSelect();
+    } catch (e) {
+        console.error(e);
+    }
 }
 
-function renderizarCaixa() {
-    const dataFiltro = $('filtroData').value || '';
+function preencherDadosPedido() {
+    const p = pedidosCache.find(x => String(x.id) === String($('selectPedido').value));
+    if (!p) return;
+    const total = Number(p.total) || 0;
+    const paid = Number(p.paid) || 0;
+    const resta = Math.max(0, total - paid);
+
+    $('tipoPagamento').value = paid <= 0 ? 'Entrada de Serviço / Pedido' : 'Pagamento Final do Serviço / Pedido';
+    if (resta > 0) $('valorPagamento').value = resta.toFixed(2);
+    if (p.paymentMethod && Array.from($('formaPagamento').options).some(o => o.value === p.paymentMethod)) {
+        $('formaPagamento').value = p.paymentMethod;
+    }
+    atualizarDescricao();
+}
+
+function atualizarDescricao() {
+    const p = pedidosCache.find(x => String(x.id) === String($('selectPedido').value));
+    if (!p) return;
+    const seq = formatSeqNumber(p.osNumber || p.id);
+    $('descricaoPagamento').value = `${$('tipoPagamento').value} — #${seq} (${p.client || 'Cliente'} - ${p.product || 'Pedido 3D'})`;
+}
+
+async function carregarCaixa() {
+    const dataFiltro = $('filtroData').value || new Date().toISOString().split('T')[0];
+    $('dataPagamento').value = dataFiltro;
+    $('listaCaixa').innerHTML = '<div class="status-msg">Carregando lançamentos...</div>';
+
+    try {
+        const res = await fetch(`/api/caixa?data=${encodeURIComponent(dataFiltro)}`);
+        const dados = await res.json();
+        entradasDia = Array.isArray(dados.entradas) ? dados.entradas : [];
+
+        const totalDia = Number(dados.totalDia) || 0;
+        const porForma = dados.porFormaPagamento || {};
+        const porTipo = dados.porTipo || {};
+
+        const totalParcial = Number(porTipo['Entrada de Serviço / Pedido']) || 0;
+        const totalQuitado = Number(porTipo['Pagamento Final do Serviço / Pedido']) || 0;
+        const totalAvulso = Math.max(0, totalDia - totalParcial - totalQuitado);
+
+        const totalPix = Number(porForma['Pix']) || 0;
+        const totalDinheiro = Number(porForma['Dinheiro']) || 0;
+        const totalCartao =
+            (Number(porForma['Cartão']) || 0) +
+            (Number(porForma['Cartão de Crédito']) || 0) +
+            (Number(porForma['Cartão de Débito']) || 0);
+        const totalOutros = Math.max(0, totalDia - totalPix - totalDinheiro - totalCartao);
+
+        $('caixaTotalRecebido').textContent = money(totalDia);
+        $('caixaTotalParcial').textContent = money(totalParcial);
+        $('caixaTotalQuitado').textContent = money(totalQuitado);
+        $('caixaTotalAvulso').textContent = money(totalAvulso);
+
+        $('caixaTotalPix').textContent = money(totalPix);
+        $('caixaTotalDinheiro').textContent = money(totalDinheiro);
+        $('caixaTotalCartao').textContent = money(totalCartao);
+        $('caixaTotalOutros').textContent = money(totalOutros);
+
+        renderizarLista();
+    } catch (err) {
+        console.error(err);
+        $('listaCaixa').innerHTML = '<div class="status-msg" style="color:var(--red);">Erro ao carregar lançamentos do caixa.</div>';
+    }
+}
+
+function renderizarLista() {
     const busca = String($('filtroBusca').value || '').trim().toLowerCase();
-    const buscaDigitos = busca.replace(/\D/g, '');
+    const digitos = busca.replace(/\D/g, '');
     const listaEl = $('listaCaixa');
 
-    // Filtra apenas pedidos que possuem valor recebido (paid > 0)
-    const entradas = pedidosLista.filter(p => {
-        const pago = Number(p.paid) || 0;
-        if (pago <= 0) return false;
-
-        if (dataFiltro && p.startDate !== dataFiltro) return false;
-
-        if (busca) {
-            const seq = formatSeqNumber(p.osNumber);
-            const seqSemZero = String(parseInt(seq, 10) || '');
-            const texto = `#${seq} ${seq} ${p.client || ''} ${p.product || ''} ${p.paymentMethod || ''} ${p.status || ''}`.toLowerCase();
-            const bateTexto = texto.includes(busca);
-            const bateCodigo = buscaDigitos && (seq.includes(buscaDigitos) || seqSemZero === buscaDigitos);
-            if (!bateTexto && !bateCodigo) return false;
-        }
-
-        return true;
+    const filtrados = entradasDia.filter(item => {
+        if (!busca) return true;
+        const osStr = String(item.pedidoOs || '').toLowerCase();
+        const osFmt = osStr ? formatSeqNumber(osStr) : '';
+        const osNum = osFmt ? String(parseInt(osFmt, 10) || '') : '';
+        const txt = `#${osFmt} ${osStr} ${item.descricao || ''} ${item.formaPagamento || ''} ${item.tipoLancamento || ''}`.toLowerCase();
+        return txt.includes(busca) || (digitos && osFmt && (osFmt.includes(digitos) || osNum === digitos));
     });
 
-    // Ordena do código mais recente para o mais antigo
-    entradas.sort((a, b) => {
-        const na = parseInt(String(a.osNumber || '0').replace(/\D/g, ''), 10) || 0;
-        const nb = parseInt(String(b.osNumber || '0').replace(/\D/g, ''), 10) || 0;
-        return nb - na;
-    });
+    $('caixaResumoQtd').textContent = `${filtrados.length} ${filtrados.length === 1 ? 'lançamento na data' : 'lançamentos na data'}`;
 
-    let totalRecebido = 0;
-    let totalParcial = 0;
-    let totalQuitado = 0;
-    let saldoRestante = 0;
-
-    let totalPix = 0;
-    let totalDinheiro = 0;
-    let totalCartao = 0;
-    let totalOutros = 0;
-
-    entradas.forEach(p => {
-        const total = Number(p.total) || 0;
-        const pago = Number(p.paid) || 0;
-        const resta = Math.max(0, total - pago);
-        const forma = String(p.paymentMethod || 'Pix').trim();
-
-        totalRecebido += pago;
-        saldoRestante += resta;
-
-        if (total > 0 && pago >= total) {
-            totalQuitado += pago;
-        } else {
-            totalParcial += pago;
-        }
-
-        if (forma === 'Pix') {
-            totalPix += pago;
-        } else if (forma === 'Dinheiro') {
-            totalDinheiro += pago;
-        } else if (forma.toLowerCase().includes('cart')) {
-            totalCartao += pago;
-        } else {
-            totalOutros += pago;
-        }
-    });
-
-    $('caixaTotalRecebido').textContent = money(totalRecebido);
-    $('caixaTotalParcial').textContent = money(totalParcial);
-    $('caixaTotalQuitado').textContent = money(totalQuitado);
-    $('caixaSaldoRestante').textContent = money(saldoRestante);
-
-    $('caixaTotalPix').textContent = money(totalPix);
-    $('caixaTotalDinheiro').textContent = money(totalDinheiro);
-    $('caixaTotalCartao').textContent = money(totalCartao);
-    $('caixaTotalOutros').textContent = money(totalOutros);
-
-    $('caixaResumoQtd').textContent =
-        `${entradas.length} ${entradas.length === 1 ? 'pedido com entrada' : 'pedidos com entrada'}`;
-
-    if (!entradas.length) {
-        listaEl.innerHTML = dataFiltro
-            ? '<div class="status-msg">Nenhum pedido com valor recebido nesta data. Clique em <strong>Ver Todos os Pedidos</strong> ou altere a data.</div>'
-            : '<div class="status-msg">Nenhum pedido com valor recebido encontrado.</div>';
+    if (!filtrados.length) {
+        listaEl.innerHTML = '<div class="status-msg">Nenhum lançamento registrado nesta data.</div>';
         return;
     }
 
-    listaEl.innerHTML = entradas.map(p => {
-        const seq = formatSeqNumber(p.osNumber);
-        const total = Number(p.total) || 0;
-        const pago = Number(p.paid) || 0;
-        const resta = Math.max(0, total - pago);
-        const isQuitado = total > 0 && pago >= total;
-        const dataBr = p.startDate ? new Date(p.startDate + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
-
+    listaEl.innerHTML = filtrados.map(item => {
+        const seqTag = item.pedidoOs ? `#${formatSeqNumber(item.pedidoOs)}` : 'PEDIDO';
+        const isQuitado = (item.tipoLancamento || '').includes('Final');
         const badge = isQuitado
-            ? '<span class="badge-tipo badge-total">Pagamento Total</span>'
-            : '<span class="badge-tipo badge-entrada">Entrada Parcial</span>';
-
-        const saldoTexto = resta > 0.01
-            ? `Total: ${money(total)} • Resta: ${money(resta)}`
-            : `Total: ${money(total)} • Quitado`;
+            ? '<span class="badge-tipo badge-total">Pagamento Final</span>'
+            : '<span class="badge-tipo badge-entrada">Entrada / Parcial</span>';
+        const dataBr = item.dataLancamento ? new Date(item.dataLancamento + 'T12:00:00').toLocaleDateString('pt-BR') : '';
 
         return `
             <div class="item">
                 <div class="item-esq">
-                    <span class="order-num">#${seq}</span>
+                    <span class="order-num">${escapeHtml(seqTag)}</span>
                     <div>
-                        <strong>${escapeHtml(p.product || 'Produto 3D')} — ${escapeHtml(p.client || 'Cliente')}</strong>
+                        <strong>${escapeHtml(item.descricao)}</strong>
                         <small>
                             ${badge}
-                            <strong>${escapeHtml(p.paymentMethod || 'Pix')}</strong> • Data do pedido: ${dataBr} • Status: ${escapeHtml(p.status || 'Em produção')}${p.responsible ? ' • Maker: ' + escapeHtml(p.responsible) : ''}
+                            <strong>${escapeHtml(item.formaPagamento || 'Pix')}</strong> • Data pgto: ${dataBr} ${item.horaLancamento ? '• ' + escapeHtml(item.horaLancamento) : ''}
                         </small>
                     </div>
                 </div>
                 <div class="item-dir">
-                    <span class="valor">+ ${money(pago)}</span>
-                    <span class="saldo-info">${saldoTexto}</span>
+                    <span class="valor">+ ${money(item.valor)}</span>
+                    <button type="button" class="btn-del" onclick="excluirEntrada('${escapeHtml(item.id)}')" title="Excluir"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>
         `;
     }).join('');
 }
 
+async function registrarPagamento(e) {
+    e.preventDefault();
+    const dataLancamento = $('dataPagamento').value || $('filtroData').value || new Date().toISOString().split('T')[0];
+    const pedidoObj = pedidosCache.find(x => String(x.id) === String($('selectPedido').value));
+    const pedidoId = pedidoObj ? String(pedidoObj.id) : '';
+    const pedidoOs = pedidoObj ? formatSeqNumber(pedidoObj.osNumber || pedidoObj.id) : '';
+    const tipoLancamento = $('tipoPagamento').value;
+    const formaPagamento = $('formaPagamento').value;
+    const valor = parseFloat($('valorPagamento').value);
+    const descricao = $('descricaoPagamento').value.trim();
+
+    if (!descricao || isNaN(valor) || valor <= 0) return;
+
+    const res = await fetch('/api/caixa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            dataLancamento,
+            pedidoId,
+            pedidoOs,
+            tipoLancamento,
+            descricao,
+            categoria: 'Impressão 3D / Pedido',
+            formaPagamento,
+            valor
+        })
+    });
+
+    if (!res.ok) {
+        alert('Erro ao registrar pagamento no caixa.');
+        return;
+    }
+
+    if (pedidoObj) {
+        const novoPaid = Number(((Number(pedidoObj.paid) || 0) + valor).toFixed(2));
+        const totalPed = Number(pedidoObj.total) || 0;
+        const novoFin = totalPed > 0 && novoPaid >= totalPed ? 'Concluído' : (pedidoObj.financialStatus || 'Pendente');
+        await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: pedidoObj.id,
+                osNumber: pedidoObj.osNumber,
+                client: pedidoObj.client,
+                phone: pedidoObj.phone,
+                product: pedidoObj.product,
+                startDate: pedidoObj.startDate,
+                deadline: pedidoObj.deadline,
+                status: pedidoObj.status,
+                financialStatus: novoFin,
+                responsible: pedidoObj.responsible,
+                total: totalPed,
+                cost: Number(pedidoObj.cost) || 0,
+                paid: novoPaid,
+                paymentMethod: formaPagamento,
+                notes: pedidoObj.notes || '',
+                skipCaixaLog: true
+            })
+        });
+    }
+
+    $('buscaPedido').value = '';
+    $('selectPedido').value = '';
+    $('descricaoPagamento').value = '';
+    $('valorPagamento').value = '';
+    $('filtroData').value = dataLancamento;
+
+    toast('Pagamento registrado na data selecionada!');
+    await Promise.all([carregarPedidos(), carregarCaixa()]);
+}
+
+async function excluirEntrada(id) {
+    if (!confirm('Deseja excluir este lançamento do caixa?')) return;
+    const res = await fetch(`/api/caixa/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok) {
+        toast('Lançamento excluído.');
+        await carregarCaixa();
+    }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     applyRoleMenu();
-    $('filtroData').value = new Date().toISOString().split('T')[0];
-    await carregarPedidosCaixa();
+    const hoje = new Date().toISOString().split('T')[0];
+    $('filtroData').value = hoje;
+    $('dataPagamento').value = hoje;
+    await Promise.all([carregarPedidos(), carregarCaixa()]);
 });
 </script>
 </body>
