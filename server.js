@@ -491,7 +491,11 @@ async function handleGetPedidos(req, res) {
 
 async function handlePostPedidos(req, res) {
     const data = req.body || {};
+    const clientDb = await pool.connect();
+
     try {
+        await clientDb.query('BEGIN');
+
         const client = String(data.client || 'Cliente');
         const phone = String(data.phone || '');
         const product = String(data.product || 'Produto 3D');
@@ -503,12 +507,16 @@ async function handlePostPedidos(req, res) {
         const total = isNaN(parseFloat(data.total)) ? 0 : parseFloat(data.total);
         const cost = isNaN(parseFloat(data.cost)) ? 0 : parseFloat(data.cost);
         const paid = isNaN(parseFloat(data.paid)) ? 0 : parseFloat(data.paid);
-        const paymentMethod = String(data.paymentMethod || 'Pix');
+        const paymentMethod = String(data.paymentMethod || 'Pix').trim() || 'Pix';
         const notes = String(data.notes || '');
+        const skipCaixaLog = Boolean(data.skipCaixaLog);
+        const hojeStr = new Date().toISOString().split('T')[0];
+        const paymentDate = String(data.paymentDate || hojeStr).trim() || hojeStr;
+        const horaLancamento = new Date().toTimeString().split(' ')[0].slice(0, 5);
 
         let rawOsNumber = String(data.osNumber || '').trim();
         if (!rawOsNumber) {
-            const maxRes = await pool.query('SELECT os_number FROM pedidos_v2');
+            const maxRes = await clientDb.query('SELECT os_number FROM pedidos_v2');
             let maxSeq = 0;
             maxRes.rows.forEach(r => {
                 const n = parseInt(String(r.os_number || '').replace(/\D/g, ''), 10);
@@ -522,32 +530,142 @@ async function handlePostPedidos(req, res) {
             }
         }
 
-        if (data.id && !isNaN(parseInt(data.id, 10))) {
-            await pool.query(
-                `UPDATE pedidos_v2 SET os_number=$1, client=$2, phone=$3, product=$4, start_date=$5, deadline=$6, status=$7, financial_status=$8, responsible=$9, total=$10, cost=$11, paid=$12, payment_method=$13, notes=$14 WHERE id=$15`,
-                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes, parseInt(data.id, 10)]
+        const isNewOrder = !(data.id && !isNaN(parseInt(data.id, 10)));
+        let pedidoIdSalvo = '';
+
+        if (!isNewOrder) {
+            const pedidoIdNum = parseInt(data.id, 10);
+            pedidoIdSalvo = pedidoIdNum.toString();
+
+            const atualRes = await clientDb.query(
+                'SELECT paid FROM pedidos_v2 WHERE id = $1',
+                [pedidoIdNum]
             );
-            res.json({ success: true, id: data.id.toString(), osNumber: rawOsNumber });
+            const paidAnterior = atualRes.rows.length
+                ? (parseFloat(atualRes.rows[0].paid) || 0)
+                : 0;
+
+            await clientDb.query(
+                `UPDATE pedidos_v2 SET os_number=$1, client=$2, phone=$3, product=$4, start_date=$5, deadline=$6, status=$7, financial_status=$8, responsible=$9, total=$10, cost=$11, paid=$12, payment_method=$13, notes=$14 WHERE id=$15`,
+                [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes, pedidoIdNum]
+            );
+
+            if (!skipCaixaLog) {
+                const diferencaPaga = Number((paid - paidAnterior).toFixed(2));
+                if (diferencaPaga > 0) {
+                    const tipoLancamento = (total > 0 && paid >= total)
+                        ? 'Pagamento Final do Serviço / Pedido'
+                        : (paidAnterior > 0 ? 'Complemento de Pagamento / Pedido' : 'Entrada de Serviço / Pedido');
+                    const descricaoCaixa = `${tipoLancamento} — #${rawOsNumber} (${client} - ${product})`;
+                    const obsCaixa = `Recebido em ${paymentDate} (${diferencaPaga.toFixed(2)}; acumulado ${paid.toFixed(2)} de ${total.toFixed(2)})`;
+
+                    await clientDb.query(
+                        `INSERT INTO public.caixa_entradas
+                         (data_lancamento, hora_lancamento, pedido_id, pedido_os, tipo_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
+                         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                        [
+                            paymentDate,
+                            horaLancamento,
+                            pedidoIdSalvo,
+                            rawOsNumber,
+                            tipoLancamento,
+                            descricaoCaixa,
+                            'Impressão 3D / Pedido',
+                            paymentMethod,
+                            diferencaPaga,
+                            obsCaixa
+                        ]
+                    );
+                } else if (diferencaPaga < 0) {
+                    await clientDb.query(
+                        'DELETE FROM public.caixa_entradas WHERE pedido_id = $1',
+                        [pedidoIdSalvo]
+                    );
+                    if (paid > 0) {
+                        const tipoLancamento = (total > 0 && paid >= total)
+                            ? 'Pagamento Final do Serviço / Pedido'
+                            : 'Entrada de Serviço / Pedido';
+                        await clientDb.query(
+                            `INSERT INTO public.caixa_entradas
+                             (data_lancamento, hora_lancamento, pedido_id, pedido_os, tipo_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
+                             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                            [
+                                startDate,
+                                horaLancamento,
+                                pedidoIdSalvo,
+                                rawOsNumber,
+                                tipoLancamento,
+                                `${tipoLancamento} — #${rawOsNumber} (${client} - ${product})`,
+                                'Impressão 3D / Pedido',
+                                paymentMethod,
+                                paid,
+                                `Ajuste manual de valor pago (${paid.toFixed(2)} de ${total.toFixed(2)})`
+                            ]
+                        );
+                    }
+                }
+            }
         } else {
-            const result = await pool.query(
+            const result = await clientDb.query(
                 `INSERT INTO pedidos_v2 (os_number, client, phone, product, start_date, deadline, status, financial_status, responsible, total, cost, paid, payment_method, notes, commission_paid, commission_paid_date) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,FALSE,'') RETURNING id;`,
                 [rawOsNumber, client, phone, product, startDate, deadline, status, financialStatus, responsible, total, cost, paid, paymentMethod, notes]
             );
-            res.json({ success: true, id: result.rows[0].id.toString(), osNumber: rawOsNumber });
+            pedidoIdSalvo = result.rows[0].id.toString();
+
+            if (!skipCaixaLog && paid > 0) {
+                const tipoLancamento = (total > 0 && paid >= total)
+                    ? 'Pagamento Final do Serviço / Pedido'
+                    : 'Entrada de Serviço / Pedido';
+                const descricaoCaixa = `${tipoLancamento} — #${rawOsNumber} (${client} - ${product})`;
+                const obsCaixa = (total > 0 && paid < total)
+                    ? `Entrada na abertura (${paid.toFixed(2)} de ${total.toFixed(2)})`
+                    : `Pagamento integral na abertura (${paid.toFixed(2)})`;
+
+                await clientDb.query(
+                    `INSERT INTO public.caixa_entradas
+                     (data_lancamento, hora_lancamento, pedido_id, pedido_os, tipo_lancamento, descricao, categoria, forma_pagamento, valor, observacao)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                    [
+                        startDate,
+                        horaLancamento,
+                        pedidoIdSalvo,
+                        rawOsNumber,
+                        tipoLancamento,
+                        descricaoCaixa,
+                        'Impressão 3D / Pedido',
+                        paymentMethod,
+                        paid,
+                        obsCaixa
+                    ]
+                );
+            }
         }
+
+        await clientDb.query('COMMIT');
+        res.json({ success: true, id: pedidoIdSalvo, pedidoId: pedidoIdSalvo, osNumber: rawOsNumber });
     } catch (err) {
-        console.error(err);
+        await clientDb.query('ROLLBACK');
+        console.error('Erro ao salvar pedido:', err);
         res.status(500).json({ success: false, error: 'Erro ao salvar pedido' });
+    } finally {
+        clientDb.release();
     }
 }
 
 async function handleDeletePedidos(req, res) {
+    const clientDb = await pool.connect();
     try {
-        await pool.query('DELETE FROM pedidos_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
+        await clientDb.query('BEGIN');
+        await clientDb.query('DELETE FROM public.caixa_entradas WHERE pedido_id = $1', [String(req.params.id)]);
+        await clientDb.query('DELETE FROM pedidos_v2 WHERE id = $1', [parseInt(req.params.id, 10)]);
+        await clientDb.query('COMMIT');
         res.json({ success: true });
     } catch (err) {
+        await clientDb.query('ROLLBACK');
         console.error(err);
         res.status(500).json({ success: false, error: 'Erro ao excluir pedido' });
+    } finally {
+        clientDb.release();
     }
 }
 
